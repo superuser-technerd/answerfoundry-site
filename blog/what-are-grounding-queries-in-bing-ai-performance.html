@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>What are grounding queries in Bing&#x27;s AI Performance report? | AnswerFoundry</title>
+<meta name="description" content="Grounding queries are the short phrases Microsoft&#x27;s AI used to retrieve the pages it cited. Here is how to read them in Bing Webmaster Tools, and what they can&#x27;t tell you.">
+<meta property="og:title" content="What are grounding queries in Bing&#x27;s AI Performance report?">
+<meta property="og:description" content="Grounding queries are the phrases Microsoft&#x27;s AI used to retrieve the pages it cited. How to read them, and what they can&#x27;t tell you.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://answerfoundry.ai/blog/what-are-grounding-queries-in-bing-ai-performance.html">
+<meta property="og:image" content="https://answerfoundry.ai/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="What are grounding queries in Bing&#x27;s AI Performance report?">
+<meta name="twitter:description" content="Grounding queries are the phrases Microsoft&#x27;s AI used to retrieve the pages it cited. How to read them, and what they can&#x27;t tell you.">
+<meta name="twitter:image" content="https://answerfoundry.ai/og-image.png">
+<link rel="canonical" href="https://answerfoundry.ai/blog/what-are-grounding-queries-in-bing-ai-performance.html">
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "What are grounding queries in Bing's AI Performance report?",
+  "description": "Grounding queries are the short phrases Microsoft's AI used to retrieve the pages it cited. Here is how to read them in Bing Webmaster Tools, and what they can't tell you.",
+  "datePublished": "2026-12-13",
+  "dateModified": "2026-12-13",
+  "author": {
+    "@type": "Person",
+    "name": "Kenny Chantasi",
+    "jobTitle": "DO"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "AnswerFoundry LLC",
+    "url": "https://answerfoundry.ai/"
+  },
+  "mainEntityOfPage": "https://answerfoundry.ai/blog/what-are-grounding-queries-in-bing-ai-performance.html"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://answerfoundry.ai/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Blog",
+      "item": "https://answerfoundry.ai/blog/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Grounding queries in Bing's AI Performance report",
+      "item": "https://answerfoundry.ai/blog/what-are-grounding-queries-in-bing-ai-performance.html"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Are grounding queries the same as what people typed into Copilot?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. Microsoft's help page says they are grouped phrases and \"not full user questions or prompts.\" They summarize what the AI system searched for while building answers that cited your site, so one grounding query can stand in for many differently worded customer questions."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Why don't I see any grounding queries for my site?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Microsoft says grounding queries may not appear when a site has limited citation activity in the selected date range, and that this \"does not indicate a penalty or exclusion.\" Try the 3-month range first. If it is still empty, the report simply has too little data to show for your site yet."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does Citation Share show which competitors are being cited instead of me?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. Citation Share is the percentage of citations your site received out of all citations shown for one grounding query. Microsoft states it does not expose competitor domains, traffic share, or quality scores. To see which businesses an AI answer actually names, you still have to run the customer's question yourself and read the answer."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does this report cover ChatGPT, Google AI Overviews, or Perplexity?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. It covers Microsoft Copilot, AI-generated summaries in Bing, and select partner integrations that Microsoft does not name in the report. Other AI engines need their own measurement, and results on Microsoft's surfaces should not be assumed to match them."
+      }
+    }
+  ]
+}
+</script>
+<style>
+:root{
+  --ink:#101828;--slate:#475467;--mist:#98a2b3;--line:#e6e9f0;
+  --paper:#ffffff;--fog:#f7f8fb;--forge:#e8590c;--forge-dk:#c2410c;
+  --ember:#fff3ec;--navy:#0b1b34;--navy2:#12294d;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,sans-serif;color:var(--ink);background:var(--paper);line-height:1.6}
+.wrap{max-width:760px;margin:0 auto;padding:0 24px}
+nav{position:sticky;top:0;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);z-index:50}
+.nav-in{max-width:1080px;margin:0 auto;padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{font-size:1.25rem;font-weight:800;letter-spacing:-.02em;color:var(--ink);text-decoration:none}
+.logo span{color:var(--forge)}
+.nav-links{display:flex;gap:22px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.nav-links a{color:var(--slate);text-decoration:none;font-size:.92rem;font-weight:500}
+.nav-links a:hover{color:var(--ink)}
+.btn{display:inline-block;background:var(--forge);color:#fff;padding:12px 22px;border-radius:8px;font-weight:700;text-decoration:none;font-size:.95rem;transition:background .15s}
+.btn:hover{background:var(--forge-dk)}
+@media(max-width:720px){.nav-links a:not(.btn){display:none}}
+.breadcrumb{font-size:.85rem;color:var(--mist);margin:32px 0 18px}
+.breadcrumb a{color:var(--slate);text-decoration:none}
+.breadcrumb a:hover{color:var(--ink)}
+.post-date{color:var(--mist);font-size:.85rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin-bottom:10px}
+h1{font-size:clamp(1.8rem,4.2vw,2.5rem);letter-spacing:-.02em;font-weight:800;line-height:1.18;margin-bottom:28px}
+.lede{font-size:1.12rem;color:var(--ink);font-weight:500;line-height:1.65;padding:20px 24px;background:var(--ember);border-left:3px solid var(--forge);border-radius:8px;margin-bottom:36px}
+.prose h2{font-size:1.35rem;margin:44px 0 14px;font-weight:800;letter-spacing:-.01em;color:var(--ink)}
+.prose p{color:var(--slate);margin-bottom:16px;font-size:1.02rem;line-height:1.72}
+.prose ul,.prose ol{color:var(--slate);margin:0 0 16px 22px;line-height:1.72}
+.prose li{margin-bottom:8px}
+.prose strong{color:var(--ink)}
+details{border-bottom:1px solid var(--line);padding:18px 0}
+summary{font-weight:700;cursor:pointer;font-size:1rem;list-style:none;display:flex;justify-content:space-between;align-items:center;color:var(--ink)}
+summary::after{content:"+";font-size:1.4rem;color:var(--forge);font-weight:400}
+details[open] summary::after{content:"–"}
+details p{margin-top:12px;color:var(--slate);font-size:.95rem}
+.disclaimer{background:var(--fog);border:1px solid var(--line);border-radius:10px;padding:18px 22px;font-size:.88rem;color:var(--slate);margin:40px 0}
+.byline{font-weight:700;color:var(--ink);margin-top:8px}
+.reviewed{color:var(--mist);font-size:.85rem;margin-top:4px}
+.final{background:var(--navy);text-align:center;color:#fff;padding:64px 0;margin-top:56px}
+.final .wrap{max-width:1080px}
+.final h2{color:#fff;font-size:clamp(1.5rem,3.4vw,2.1rem);letter-spacing:-.02em;font-weight:800;margin-bottom:14px}
+.final p{color:#b9c4d8;max-width:560px;margin:0 auto 30px}
+footer{background:#0a1526;color:#8fa0ba;padding:44px 0;font-size:.85rem}
+.foot{max-width:1080px;margin:0 auto;padding:0 24px;display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
+footer a{color:#c4cfe0;text-decoration:none}
+footer a:hover{color:#fff}
+.foot-legal{display:inline-block;margin-top:8px;color:#6d7f99}
+
+/* --- added 2026-08-08: accessibility + legal page furniture --- */
+.skip{position:absolute;left:-9999px;top:0;background:var(--ink);color:#fff;padding:12px 18px;z-index:100;text-decoration:none;border-radius:0 0 8px 0;font-weight:700}
+.skip:focus{left:0}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #0b57d0;outline-offset:2px;border-radius:3px}
+.legal .meta{background:var(--fog);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:0 0 28px}
+.legal .meta p{margin:0 0 6px;font-size:.92rem}
+.legal .meta p:last-child{margin-bottom:0}
+.legal .callout{border-left:4px solid var(--forge);background:var(--ember);padding:14px 18px;border-radius:0 10px 10px 0;margin:22px 0}
+.legal .callout p{margin-bottom:10px}
+.legal .callout p:last-child{margin-bottom:0}
+.legal .toc{background:var(--fog);border:1px solid var(--line);border-radius:12px;padding:18px 22px;margin:0 0 32px}
+.legal .toc h2{border:0;margin:0 0 8px;padding:0;font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--slate)}
+.legal .toc ol{margin:0 0 0 20px}
+.legal .toc li{margin-bottom:4px}
+.legal .table-wrap{overflow-x:auto;margin:18px 0}
+.legal caption{text-align:left;font-weight:700;color:var(--ink);padding-bottom:8px;font-size:.95rem}
+.legal code{background:var(--fog);padding:2px 6px;border-radius:4px;font-size:.9em}
+.legal h2{scroll-margin-top:80px}
+.hero .emblem{display:block;margin:0 auto 20px}
+.lcards{list-style:none;margin:0 0 34px;padding:0}
+.lcards li{display:flex;gap:16px;align-items:flex-start;border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-bottom:14px;background:#fff;transition:box-shadow .15s,transform .15s}
+.lcards li:hover{box-shadow:0 12px 32px rgba(16,24,40,.08);transform:translateY(-2px)}
+.lcards h2{margin:0 0 4px!important;font-size:1.08rem}
+.lcards p{margin:0;font-size:.95rem}
+.card-ico{width:28px;height:28px;flex:0 0 auto;margin-top:3px;color:var(--forge)}
+.consent-box{display:none;border:1px solid var(--line);background:var(--fog);border-radius:10px;padding:14px 16px;margin:0 0 18px}
+.consent-box.is-visible{display:block}
+.form-err{color:#b42318;font-weight:600;font-size:.88rem;margin:8px 0 0}
+.agree-line{font-size:.88rem;color:var(--slate);margin:14px 0 0}
+.agree-line a{color:var(--forge-dk);font-weight:600}
+.optional-tag{font-weight:400;color:var(--mist);font-size:.85em}
+@media (forced-colors:active){.card-ico{color:CanvasText}}
+</style>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-18379130059"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'AW-18379130059');
+</script></head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+
+
+<nav>
+  <div class="nav-in">
+    <a class="logo" href="/">Answer<span>Foundry</span></a>
+    <div class="nav-links">
+      <a href="/#why">Why AI visibility</a>
+      <a href="/#services">Services</a>
+      <a href="/pricing/">Pricing</a>
+      <a href="/blog/">Blog</a>
+      <a href="/faq/">FAQ</a>
+      <a href="/sample-audit/">Sample Audit</a>
+      <a class="btn" href="/answer-snapshot/">Get Your Free Snapshot</a>
+    </div>
+  </div>
+</nav>
+
+<article class="wrap">
+  <p class="breadcrumb"><a href="/">Home</a> / <a href="/blog/">Blog</a> / Grounding queries in Bing's AI Performance report</p>
+  <p class="post-date">Published December 13, 2026</p>
+  <h1>What are grounding queries in Bing's AI Performance report?</h1>
+
+  <p class="lede">Grounding queries are the short phrases Microsoft's AI system used to retrieve your pages when it built an answer that cited you. They are not what the customer typed. Bing Webmaster Tools shows them in its AI Performance report, grouped and sampled, with a citation count next to each. They tell you which subjects Microsoft's AI already connects to your site. They do not tell you whether anyone clicked, or whether the answer recommended you.</p>
+
+  <div class="prose">
+    <h2>What this means</h2>
+    <p>When someone asks Copilot a question, the system does not search the web with the customer's exact sentence. It turns the question into one or more shorter retrieval phrases, pulls pages that match, and writes an answer from them. Search Engine Journal describes grounding queries as "the phrases Bing's retrieval system generates when constructing an AI answer," which is why they "aren't the same as user searches" (Southern, 2026).</p>
+    <p>The report shows them one step further removed. Microsoft's help page says each row is a grouped phrase, and that these "are not full user questions or prompts" (Microsoft Bing, n.d.). So a row reading "roof replacement cost" is a label for a cluster of AI answers that cited you. It is a clue about the subjects you get cited for. It is a poor record of what any one customer asked.</p>
+
+    <img src="/blog/images/what-are-grounding-queries-in-bing-ai-performance.jpg" alt="Diagram showing a customer question being turned into short grounding queries by the AI system, which retrieve the pages that are then cited in the AI answer" style="width:100%;border-radius:10px;margin:24px 0" loading="lazy">
+
+    <h2>Who this applies to</h2>
+    <p>Any business with a website verified in Bing Webmaster Tools can open the report. It is free. It is most useful for sites with enough published content to be cited regularly: firms with service pages, guides, and FAQs that answer real questions. A five-page brochure site may see little or nothing, because Microsoft says "very low or infrequent citation activity may not surface" (Microsoft Bing, n.d.).</p>
+    <p>It covers Microsoft Copilot, AI-generated summaries in Bing, and select partner integrations (Madhavan, Merchant, Canel, et al., 2026). It says nothing about ChatGPT, Google AI Overviews, Gemini, or Perplexity. We covered the Microsoft side more broadly in <a href="/blog/how-to-show-up-in-microsoft-copilot-answers">how to show up in Microsoft Copilot answers</a>.</p>
+
+    <h2>How we'd evaluate it</h2>
+    <p>Read the report in this order:</p>
+    <ol>
+      <li><strong>Start with the 3-month range.</strong> Sparse data needs the longest window available.</li>
+      <li><strong>Sort grounding queries by citation count.</strong> Ask whether the top phrases describe what you sell. Being cited mostly for a tangential blog topic is a different finding than being cited for your core service.</li>
+      <li><strong>Click a grounding query to see its cited pages.</strong> The mapping view, added in March 2026, works in both directions: query to pages, or page to queries (Southern, 2026).</li>
+      <li><strong>Check Intents.</strong> Since June 2026, each grounding query carries a label such as Informational, Commercial, Comparison, or Local (Madhavan, Merchant, Nigam, et al., 2026). A service business cited only under Informational is being used as a reference, which is not the same as being surfaced when someone is choosing a provider.</li>
+      <li><strong>Look at Citation Share on the queries that matter.</strong> It is your percentage of all citations shown for that grounding query.</li>
+    </ol>
+
+    <h2>Available options</h2>
+    <ul>
+      <li><strong>Use the report as-is.</strong> Free, first-party, and it takes a few minutes a month once the site is verified.</li>
+      <li><strong>Export and track.</strong> Grounding queries, page-level citations, and time-series data export to CSV or Excel (Microsoft Bing, n.d.). A monthly export gives you a history the dashboard's limited date range won't keep.</li>
+      <li><strong>Pair it with direct testing.</strong> The report shows that your pages were cited. It does not show the answer. Asking the engines the customer's question, and reading who gets named, is still the only way to see that.</li>
+    </ul>
+
+    <h2>Benefits, limitations, and tradeoffs</h2>
+    <p>The benefit is real: this is citation data from the company that runs the system, which third-party tools can only estimate. The limitations are just as real, and Microsoft states most of them itself.</p>
+    <ul>
+      <li><strong>It is a sample.</strong> The data "is not a complete log," and totals can differ between views (Microsoft Bing, n.d.).</li>
+      <li><strong>No clicks.</strong> A citation "does not represent traffic, clicks, or user engagement" (Microsoft Bing, n.d.). Search Engine Land noted in June 2026 that click and click-through data were still missing (Schwartz, 2026).</li>
+      <li><strong>No competitors.</strong> Citation Share "does not expose competitor domains" (Madhavan, Merchant, Nigam, et al., 2026).</li>
+      <li><strong>No causes.</strong> Trends "cannot be attributed to a specific cause or event" (Microsoft Bing, n.d.). If citations rise after you rewrite a page, the report cannot tell you the rewrite did it.</li>
+      <li><strong>A citation is not a recommendation.</strong> Your page can be a cited source in an answer that names three other businesses.</li>
+    </ul>
+
+    <h2>What we know</h2>
+    <p>Microsoft opened AI Performance as a public preview on February 10, 2026, with total citations, average cited pages, grounding queries, and page-level counts (Madhavan, Merchant, Canel, et al., 2026). Query-to-page mapping followed in March (Southern, 2026). On June 16, 2026, Microsoft added four preview features: Intents, Topics, Citation Share, and Compare (Madhavan, Merchant, Nigam, et al., 2026).</p>
+    <p>Topics group related grounding queries under a theme. Microsoft's own example maps "solar panels," "solar energy efficiency," and "residential solar installation" to a Solar Energy topic. Intent and topic labels are assigned by classifiers, and Microsoft says labels "may still be broad" for niche domains during the preview (Madhavan, Merchant, Nigam, et al., 2026).</p>
+    <p>What nobody has published, as far as we could find, is independent data on how well these citation counts predict whether a local business gets named in an answer or receives a call. We have not measured that either. Treat the report as evidence that Microsoft's systems can retrieve and use your pages, and no more than that.</p>
+
+    <h2>Next steps</h2>
+    <p>Verify your site in Bing Webmaster Tools if you haven't. Open AI Performance, set the range to 3 months, and write down three things: your top five grounding queries, the pages cited for each, and the intent labels attached. Then compare that list to the services you actually want to be found for. The gap between the two lists is the useful part. Repeat next month using Compare, and read any change as an observation, since the report cannot assign a cause.</p>
+
+    <h2>Orlando considerations</h2>
+    <p>Local is one of the intent labels, so a Central Florida service business can check whether any of its citations come from location-driven questions at all. Many won't yet, and with sparse data that is not proof of a problem. Demand here also moves with tourism, snowbird season, and storm season, so a month-over-month swing in a roofer's or a hotel's citations may be seasonal. Compare like periods before drawing a conclusion. Microsoft's launch post also points local businesses to Bing Places for Business to keep address, hours, and contact details current (Madhavan, Merchant, Canel, et al., 2026), a listing that is easy to overlook if your attention has gone only to Google.</p>
+
+    <h2>Frequently asked questions</h2>
+
+    <details>
+      <summary>Are grounding queries the same as what people typed into Copilot?</summary>
+      <p>No. Microsoft's help page says they are grouped phrases and "not full user questions or prompts." They summarize what the AI system searched for while building answers that cited your site, so one grounding query can stand in for many differently worded customer questions.</p>
+    </details>
+    <details>
+      <summary>Why don't I see any grounding queries for my site?</summary>
+      <p>Microsoft says grounding queries may not appear when a site has limited citation activity in the selected date range, and that this "does not indicate a penalty or exclusion." Try the 3-month range first. If it is still empty, the report simply has too little data to show for your site yet.</p>
+    </details>
+    <details>
+      <summary>Does Citation Share show which competitors are being cited instead of me?</summary>
+      <p>No. Citation Share is the percentage of citations your site received out of all citations shown for one grounding query. Microsoft states it does not expose competitor domains, traffic share, or quality scores. To see which businesses an AI answer actually names, you still have to run the customer's question yourself and read the answer.</p>
+    </details>
+    <details>
+      <summary>Does this report cover ChatGPT, Google AI Overviews, or Perplexity?</summary>
+      <p>No. It covers Microsoft Copilot, AI-generated summaries in Bing, and select partner integrations that Microsoft does not name in the report. Other AI engines need their own measurement, and results on Microsoft's surfaces should not be assumed to match them.</p>
+    </details>
+
+    <h2>References</h2>
+    <p>Madhavan, K., Merchant, M., Canel, F., &amp; Nigam, S. (2026, February 10). <em>Introducing AI Performance in Bing Webmaster Tools public preview</em>. Microsoft Bing Blogs. <a href="https://blogs.bing.com/webmaster/February-2026/Introducing-AI-Performance-in-Bing-Webmaster-Tools-Public-Preview">https://blogs.bing.com/webmaster/February-2026/Introducing-AI-Performance-in-Bing-Webmaster-Tools-Public-Preview</a></p>
+    <p>Madhavan, K., Merchant, M., Nigam, S., &amp; Shah, T. (2026, June 16). <em>New AI visibility insights in Bing Webmaster Tools: Intents, Topics, Citation Share, Compare</em>. Microsoft Bing Blogs. <a href="https://blogs.bing.com/search/June-2026/New-AI-Visibility-Insights-in-Bing-Webmaster-Tools-Intents-Topics-Citation-Share-Compare">https://blogs.bing.com/search/June-2026/New-AI-Visibility-Insights-in-Bing-Webmaster-Tools-Intents-Topics-Citation-Share-Compare</a></p>
+    <p>Microsoft Bing. (n.d.). <em>AI Performance in Bing Webmaster Tools</em>. Bing Webmaster Tools Help &amp; How-To. Retrieved December 13, 2026, from <a href="https://www.bing.com/webmasters/help/ai-performance-9f8e7d6c">https://www.bing.com/webmasters/help/ai-performance-9f8e7d6c</a></p>
+    <p>Schwartz, B. (2026, June 16). <em>Bing Webmaster Tools updates AI reporting with Intents, Topics, Citation Share and Compare</em>. Search Engine Land. <a href="https://searchengineland.com/bing-webmaster-tools-updates-ai-reporting-with-intents-topics-citation-share-and-compare-480277">https://searchengineland.com/bing-webmaster-tools-updates-ai-reporting-with-intents-topics-citation-share-and-compare-480277</a></p>
+    <p>Southern, M. G. (2026, March 24). <em>Bing AI dashboard maps grounding queries to cited pages</em>. Search Engine Journal. <a href="https://www.searchenginejournal.com/bing-ai-dashboard-maps-grounding-queries-to-cited-pages/570323/">https://www.searchenginejournal.com/bing-ai-dashboard-maps-grounding-queries-to-cited-pages/570323/</a></p>
+
+    <div class="disclaimer">
+      This article is for general informational purposes and isn't a guarantee of placement or performance in any AI system. ChatGPT, Perplexity, Google AI, and similar tools are operated by third parties outside AnswerFoundry's control, and their behavior changes without notice. Results vary by business, market, and competition.
+    </div>
+
+    <p class="byline">Written by Kenny Chantasi, DO, founder of AnswerFoundry.</p>
+    <p class="reviewed">Last updated: December 13, 2026</p>
+
+    <p style="margin-top:28px;color:var(--slate)">A citation count shows that an AI system used your page. It doesn't show what the answer said about you, or who it named. That second part is what an AI visibility audit maps, with a prioritized list of what to fix first.</p>
+  </div>
+</article>
+
+<section id="main" class="final">
+  <div class="wrap">
+    <h2>Find out what AI says about your business.</h2>
+    <p>The audit takes two weeks. The blind spot lasts as long as you let it.</p>
+    <a class="btn" href="/answer-snapshot/">Get Your Free Answer Snapshot</a>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot">
+    <div>
+      <strong style="color:#fff">AnswerFoundry LLC</strong><br>
+      2445 S Hiawassee Rd, PMB 1021<br>
+      Orlando, FL 32835<br>
+      <a href="mailto:hello@answerfoundry.ai">hello@answerfoundry.ai</a>
+    </div>
+    <div style="text-align:right">
+      &copy; 2026 AnswerFoundry LLC. All rights reserved.<br>
+      Serving Orlando &amp; Central Florida &middot; Remote across Florida<br>
+      <a href="/about/">About</a> &middot; <a href="/faq/">FAQ</a> &middot; <a href="/pricing/">Pricing</a> &middot; <a href="/sample-audit/">Sample Audit</a> &middot; <a href="/blog/">Blog</a> &middot; <a href="/contact/">Contact</a><br>
+      <span class="foot-legal"><a href="/terms/">Terms</a> &middot; <a href="/privacy/">Privacy</a> &middot; <a href="/cookie-policy/">Cookies</a> &middot; <a href="/ai-disclaimer/">AI Visibility Disclaimer</a> &middot; <a href="/accessibility/">Accessibility</a> &middot; <a href="/sms-terms/">SMS Terms</a> &middot; <a href="/legal/">All policies</a></span>
+    </div>
+  </div>
+</footer>
+
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://answerfoundry.ai/#website","url":"https://answerfoundry.ai/","name":"AnswerFoundry","publisher":{"@id":"https://answerfoundry.ai/#org"}},{"@type":"ProfessionalService","@id":"https://answerfoundry.ai/#org","name":"AnswerFoundry LLC","url":"https://answerfoundry.ai/","telephone":"+1-321-321-9420","email":"hello@answerfoundry.ai","address":{"@type":"PostalAddress","streetAddress":"2445 S Hiawassee Rd PMB 1021","addressLocality":"Orlando","addressRegion":"FL","postalCode":"32835-6347","addressCountry":"US"},"areaServed":[{"@type":"City","name":"Orlando"},{"@type":"State","name":"Florida"}],"hasOfferCatalog":{"@type":"OfferCatalog","name":"AI Visibility Services","itemListElement":[{"@type":"Offer","itemOffered":{"@type":"Service","name":"AI Visibility Score","description":"A measured audit of how ChatGPT, Gemini, Perplexity, and Google AI Overviews describe and recommend your business versus competitors.","serviceType":"AI visibility audit"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Schema & Structure Repair","description":"Structured data (JSON-LD), entity consistency, and technical fixes so AI engines can parse, verify, and cite your business.","serviceType":"Structured data optimization"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Answer-Ready Content","description":"Content engineered to be quoted by answer engines: direct answers, FAQs, and citation-worthy pages.","serviceType":"Answer engine optimization content"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Local Signal Alignment","description":"Google Business Profile, reviews, and local directory alignment so AI assistants trust your local presence in Orlando and Central Florida.","serviceType":"Local SEO"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Monthly AI Monitoring","description":"Ongoing tracking of how AI engines describe, rank, and recommend your business, with plain-English monthly reports.","serviceType":"AI visibility monitoring"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Owner's Roadmap","description":"A prioritized 90-day action plan translating audit findings into fixes ordered by impact.","serviceType":"Marketing strategy consulting"}}]}}]}</script><script src="https://widgets.leadconnectorhq.com/loader.js" data-resources-url="https://widgets.leadconnectorhq.com/chat-widget/loader.js" data-widget-id="6a75158f378a8b468f4fa163" data-source="WEB_USER"></script></body>
+</html>
