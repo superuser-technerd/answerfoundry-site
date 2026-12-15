@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>What is NLWeb, and does my business website need it? | AnswerFoundry</title>
+<meta name="description" content="NLWeb is Microsoft&#x27;s open project for letting a website answer plain-language questions from people and AI agents. Most local business sites don&#x27;t need it yet. Here is why, and what to do instead.">
+<meta property="og:title" content="What is NLWeb, and does my business website need it?">
+<meta property="og:description" content="NLWeb lets a website answer plain-language questions from people and AI agents. What it is, who it suits, and why most local businesses can wait.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://answerfoundry.ai/blog/what-is-nlweb-and-does-my-business-need-it.html">
+<meta property="og:image" content="https://answerfoundry.ai/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="What is NLWeb, and does my business website need it?">
+<meta name="twitter:description" content="NLWeb lets a website answer plain-language questions from people and AI agents. What it is, who it suits, and why most local businesses can wait.">
+<meta name="twitter:image" content="https://answerfoundry.ai/og-image.png">
+<link rel="canonical" href="https://answerfoundry.ai/blog/what-is-nlweb-and-does-my-business-need-it.html">
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "What is NLWeb, and does my business website need it?",
+  "description": "NLWeb is Microsoft's open project for letting a website answer plain-language questions from people and AI agents. Most local business sites don't need it yet. Here is why, and what to do instead.",
+  "datePublished": "2026-12-15",
+  "dateModified": "2026-12-15",
+  "author": {
+    "@type": "Person",
+    "name": "Kenny Chantasi",
+    "jobTitle": "DO"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "AnswerFoundry LLC",
+    "url": "https://answerfoundry.ai/"
+  },
+  "mainEntityOfPage": "https://answerfoundry.ai/blog/what-is-nlweb-and-does-my-business-need-it.html"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://answerfoundry.ai/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Blog",
+      "item": "https://answerfoundry.ai/blog/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "What is NLWeb?",
+      "item": "https://answerfoundry.ai/blog/what-is-nlweb-and-does-my-business-need-it.html"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Will installing NLWeb get my business recommended by ChatGPT or Google's AI?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "We could not find published evidence that it does. NLWeb makes a site answerable to agents that choose to query it. It is not a ranking signal that any major answer engine has documented. Google's own guide says Search doesn't use new machine-readable files or special markup for its generative AI features. No one can guarantee placement in an AI answer, including AnswerFoundry."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is NLWeb the same thing as llms.txt?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. An llms.txt file is a static text file that lists or summarizes a site's content. NLWeb is a running service: it takes a question, searches an index of your site's content, and returns an answer as structured data. One is a document and the other is software that someone has to host and maintain."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does NLWeb cost money?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The code is free and published under the MIT license. Running it is not free. An NLWeb instance needs a language model to interpret questions and a vector database to hold your content, and someone pays for both and keeps them working. For a small site, that upkeep is usually the larger cost."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Do I need schema markup before I can use NLWeb?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "In practice, yes. NLWeb is built on formats sites already publish, mainly Schema.org markup and RSS feeds, and its documentation says the reference implementation is designed for sites with structured lists such as products, recipes, attractions, and reviews. Clean structured data is the prerequisite, and it is worth having whether or not you ever install NLWeb."
+      }
+    }
+  ]
+}
+</script>
+<style>
+:root{
+  --ink:#101828;--slate:#475467;--mist:#98a2b3;--line:#e6e9f0;
+  --paper:#ffffff;--fog:#f7f8fb;--forge:#e8590c;--forge-dk:#c2410c;
+  --ember:#fff3ec;--navy:#0b1b34;--navy2:#12294d;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,sans-serif;color:var(--ink);background:var(--paper);line-height:1.6}
+.wrap{max-width:760px;margin:0 auto;padding:0 24px}
+nav{position:sticky;top:0;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);z-index:50}
+.nav-in{max-width:1080px;margin:0 auto;padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{font-size:1.25rem;font-weight:800;letter-spacing:-.02em;color:var(--ink);text-decoration:none}
+.logo span{color:var(--forge)}
+.nav-links{display:flex;gap:22px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.nav-links a{color:var(--slate);text-decoration:none;font-size:.92rem;font-weight:500}
+.nav-links a:hover{color:var(--ink)}
+.btn{display:inline-block;background:var(--forge);color:#fff;padding:12px 22px;border-radius:8px;font-weight:700;text-decoration:none;font-size:.95rem;transition:background .15s}
+.btn:hover{background:var(--forge-dk)}
+@media(max-width:720px){.nav-links a:not(.btn){display:none}}
+.breadcrumb{font-size:.85rem;color:var(--mist);margin:32px 0 18px}
+.breadcrumb a{color:var(--slate);text-decoration:none}
+.breadcrumb a:hover{color:var(--ink)}
+.post-date{color:var(--mist);font-size:.85rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin-bottom:10px}
+h1{font-size:clamp(1.8rem,4.2vw,2.5rem);letter-spacing:-.02em;font-weight:800;line-height:1.18;margin-bottom:28px}
+.lede{font-size:1.12rem;color:var(--ink);font-weight:500;line-height:1.65;padding:20px 24px;background:var(--ember);border-left:3px solid var(--forge);border-radius:8px;margin-bottom:36px}
+.prose h2{font-size:1.35rem;margin:44px 0 14px;font-weight:800;letter-spacing:-.01em;color:var(--ink)}
+.prose p{color:var(--slate);margin-bottom:16px;font-size:1.02rem;line-height:1.72}
+.prose ul,.prose ol{color:var(--slate);margin:0 0 16px 22px;line-height:1.72}
+.prose li{margin-bottom:8px}
+.prose strong{color:var(--ink)}
+details{border-bottom:1px solid var(--line);padding:18px 0}
+summary{font-weight:700;cursor:pointer;font-size:1rem;list-style:none;display:flex;justify-content:space-between;align-items:center;color:var(--ink)}
+summary::after{content:"+";font-size:1.4rem;color:var(--forge);font-weight:400}
+details[open] summary::after{content:"–"}
+details p{margin-top:12px;color:var(--slate);font-size:.95rem}
+.disclaimer{background:var(--fog);border:1px solid var(--line);border-radius:10px;padding:18px 22px;font-size:.88rem;color:var(--slate);margin:40px 0}
+.byline{font-weight:700;color:var(--ink);margin-top:8px}
+.reviewed{color:var(--mist);font-size:.85rem;margin-top:4px}
+.final{background:var(--navy);text-align:center;color:#fff;padding:64px 0;margin-top:56px}
+.final .wrap{max-width:1080px}
+.final h2{color:#fff;font-size:clamp(1.5rem,3.4vw,2.1rem);letter-spacing:-.02em;font-weight:800;margin-bottom:14px}
+.final p{color:#b9c4d8;max-width:560px;margin:0 auto 30px}
+footer{background:#0a1526;color:#8fa0ba;padding:44px 0;font-size:.85rem}
+.foot{max-width:1080px;margin:0 auto;padding:0 24px;display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
+footer a{color:#c4cfe0;text-decoration:none}
+footer a:hover{color:#fff}
+.foot-legal{display:inline-block;margin-top:8px;color:#6d7f99}
+
+/* --- added 2026-08-08: accessibility + legal page furniture --- */
+.skip{position:absolute;left:-9999px;top:0;background:var(--ink);color:#fff;padding:12px 18px;z-index:100;text-decoration:none;border-radius:0 0 8px 0;font-weight:700}
+.skip:focus{left:0}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #0b57d0;outline-offset:2px;border-radius:3px}
+.legal .meta{background:var(--fog);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:0 0 28px}
+.legal .meta p{margin:0 0 6px;font-size:.92rem}
+.legal .meta p:last-child{margin-bottom:0}
+.legal .callout{border-left:4px solid var(--forge);background:var(--ember);padding:14px 18px;border-radius:0 10px 10px 0;margin:22px 0}
+.legal .callout p{margin-bottom:10px}
+.legal .callout p:last-child{margin-bottom:0}
+.legal .toc{background:var(--fog);border:1px solid var(--line);border-radius:12px;padding:18px 22px;margin:0 0 32px}
+.legal .toc h2{border:0;margin:0 0 8px;padding:0;font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--slate)}
+.legal .toc ol{margin:0 0 0 20px}
+.legal .toc li{margin-bottom:4px}
+.legal .table-wrap{overflow-x:auto;margin:18px 0}
+.legal caption{text-align:left;font-weight:700;color:var(--ink);padding-bottom:8px;font-size:.95rem}
+.legal code{background:var(--fog);padding:2px 6px;border-radius:4px;font-size:.9em}
+.legal h2{scroll-margin-top:80px}
+.hero .emblem{display:block;margin:0 auto 20px}
+.lcards{list-style:none;margin:0 0 34px;padding:0}
+.lcards li{display:flex;gap:16px;align-items:flex-start;border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-bottom:14px;background:#fff;transition:box-shadow .15s,transform .15s}
+.lcards li:hover{box-shadow:0 12px 32px rgba(16,24,40,.08);transform:translateY(-2px)}
+.lcards h2{margin:0 0 4px!important;font-size:1.08rem}
+.lcards p{margin:0;font-size:.95rem}
+.card-ico{width:28px;height:28px;flex:0 0 auto;margin-top:3px;color:var(--forge)}
+.consent-box{display:none;border:1px solid var(--line);background:var(--fog);border-radius:10px;padding:14px 16px;margin:0 0 18px}
+.consent-box.is-visible{display:block}
+.form-err{color:#b42318;font-weight:600;font-size:.88rem;margin:8px 0 0}
+.agree-line{font-size:.88rem;color:var(--slate);margin:14px 0 0}
+.agree-line a{color:var(--forge-dk);font-weight:600}
+.optional-tag{font-weight:400;color:var(--mist);font-size:.85em}
+@media (forced-colors:active){.card-ico{color:CanvasText}}
+</style>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-18379130059"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'AW-18379130059');
+</script></head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+
+
+<nav>
+  <div class="nav-in">
+    <a class="logo" href="/">Answer<span>Foundry</span></a>
+    <div class="nav-links">
+      <a href="/#why">Why AI visibility</a>
+      <a href="/#services">Services</a>
+      <a href="/pricing/">Pricing</a>
+      <a href="/blog/">Blog</a>
+      <a href="/faq/">FAQ</a>
+      <a href="/sample-audit/">Sample Audit</a>
+      <a class="btn" href="/answer-snapshot/">Get Your Free Snapshot</a>
+    </div>
+  </div>
+</nav>
+
+<article class="wrap">
+  <p class="breadcrumb"><a href="/">Home</a> / <a href="/blog/">Blog</a> / What is NLWeb?</p>
+  <p class="post-date">Published December 15, 2026</p>
+  <h1>What is NLWeb, and does my business website need it?</h1>
+
+  <p class="lede">NLWeb is an open project Microsoft introduced in May 2025. It lets a website answer plain-language questions from its own content, for human visitors and for AI agents. Most local business websites don't need to install it today. We could not find published evidence that ChatGPT, Google's AI features, or any other major answer engine queries NLWeb when deciding which businesses to name. The part worth acting on is its raw material: the structured data your site already publishes, or should.</p>
+
+  <div class="prose">
+    <h2>What this means</h2>
+    <p>If you have heard that NLWeb "makes your site ready for AI," it is easy to assume it works like a switch: install it, and AI assistants start recommending you. That isn't what it does.</p>
+    <p>Microsoft describes NLWeb, short for Natural Language Web, as a way to give a website a natural language interface built on the site's own data and whichever AI model the owner chooses (Microsoft, 2025). In plain terms, it is a smarter site search. A visitor types a question in ordinary words and gets an answer drawn from your pages.</p>
+    <p>It has two parts. The first is a small protocol with one core method, <code style="background:var(--fog);padding:2px 6px;border-radius:4px;font-size:.9em">ask</code>, which takes a question and returns results as structured data in the Schema.org vocabulary. The second is sample code that builds those answers from markup a site already has (NLWeb, n.d.).</p>
+    <p>Every NLWeb instance is also an MCP server. MCP, the Model Context Protocol, is a standard way for AI assistants to connect to outside tools and data. So the same endpoint that answers a person can answer an AI agent, if an agent chooses to ask. The project's own summary is that "NLWeb is to MCP/A2A what HTML is to HTTP" (NLWeb, n.d.). That is an ambition, not a description of today's web.</p>
+
+    <img src="/blog/images/what-is-nlweb-and-does-my-business-need-it.jpg" alt="Diagram of how NLWeb works: a website's existing Schema.org markup and RSS feeds are loaded into an NLWeb instance, which answers plain-language questions from human visitors through an ask endpoint and from AI agents through an MCP endpoint" style="width:100%;border-radius:10px;margin:24px 0" loading="lazy">
+
+    <h2>Who this applies to</h2>
+    <p>NLWeb suits websites with a lot of similar items to search through: product catalogs, recipe libraries, event calendars, property or vehicle listings, large article archives. The first collaborators Microsoft named fit that shape: Eventbrite, Tripadvisor, Shopify, O'Reilly Media, Allrecipes and Serious Eats, Delish, Chicago Public Media, and Common Sense Media, alongside several data and AI infrastructure companies (Microsoft, 2025).</p>
+    <p>None of the names on that list is a local service business. A law firm, contractor, or accounting practice with a dozen pages has very little for a question-answering layer to search. For those sites, NLWeb is something to understand, not something to buy.</p>
+
+    <h2>How we'd evaluate it</h2>
+    <ol>
+      <li><strong>Count your items.</strong> Does the site hold dozens or hundreds of similar things, or five service pages and a contact form?</li>
+      <li><strong>Check the structured data you already have.</strong> NLWeb reads Schema.org markup and RSS feeds. If those are missing or wrong, there is nothing for it to work with.</li>
+      <li><strong>Look at whether visitors search your site now.</strong> If almost nobody uses the search box, a better search box solves a problem you don't have.</li>
+      <li><strong>Decide who would run it.</strong> The quick-start setup needs a Python environment, access to a language model, and a vector database (Bisson, 2025). That is a developer's job, with ongoing cost.</li>
+      <li><strong>Ask your website platform.</strong> If your site runs on a hosted platform, ask whether it offers an NLWeb or MCP endpoint before building anything yourself.</li>
+    </ol>
+
+    <h2>Available options</h2>
+    <ul>
+      <li><strong>Leave NLWeb alone and keep your structured data accurate.</strong> This is the right choice for most local and professional-service sites. We covered that work in <a href="/blog/does-schema-markup-help-ai-visibility">does schema markup help AI visibility</a>.</li>
+      <li><strong>Wait for your platform to offer it.</strong> If it arrives as a setting, the cost of trying it drops to almost nothing.</li>
+      <li><strong>Run a pilot.</strong> A business with a real catalog and a developer can load its feed into the open-source code and test it on one section of the site.</li>
+      <li><strong>Prepare for agents the ordinary way.</strong> Google's guide notes that browser agents read rendered pages, the page structure, and the accessibility tree (Google Search Central, 2026). A clear, working website already serves them. See <a href="/blog/do-ai-browser-agents-change-how-customers-find-my-business">how AI browser agents change the way customers find a business</a>.</li>
+    </ul>
+
+    <h2>Benefits, limitations, and tradeoffs</h2>
+    <p>The benefits are real for the right site. The code is open and MIT-licensed. It runs on Windows, macOS, and Linux, and works with models from OpenAI, Anthropic, Google, and others (NLWeb, n.d.). Answers are grounded in your own content and come back as structured data, so the site controls what is displayed and can reject a wrong result before showing it (Bisson, 2025).</p>
+    <p>The limitations matter more for a small business:</p>
+    <ul>
+      <li><strong>The project calls its own code a proof of concept.</strong> The documentation presents the implementation as a demonstration of one possible approach, not a finished product (NLWeb, n.d.).</li>
+      <li><strong>It adds running cost and upkeep.</strong> Each question is processed by a language model that someone pays for, and the content index has to be kept current.</li>
+      <li><strong>Development has been uneven.</strong> When we checked on December 15, 2026, GitHub listed about 6,200 stars for the repository, and the most recent code push it reported was August 11, 2026. Neither number tells you how many websites run NLWeb. We could not find a reliable count.</li>
+      <li><strong>It does not change what an AI assistant says about you elsewhere.</strong> An endpoint on your site only matters to an agent that visits your site and knows to ask.</li>
+    </ul>
+
+    <h2>What we know</h2>
+    <p><strong>Where it came from.</strong> NLWeb was conceived by R.V. Guha, who created RSS, RDF, and Schema.org and joined Microsoft as a corporate vice president and technical fellow (Microsoft, 2025). The repository shows it was created in April 2025, and InfoWorld reported it was announced at Microsoft's Build conference that year (Bisson, 2025).</p>
+    <p><strong>What it runs on.</strong> NLWeb uses formats websites already publish. Its documentation says Schema.org and related formats such as RSS are used by more than 100 million websites, and that the reference implementation is aimed at sites with structured lists such as products, recipes, attractions, and reviews (NLWeb, n.d.).</p>
+    <p><strong>How it behaves.</strong> Bisson's review found the service exposes one endpoint for people and one for MCP clients, with the same inputs. He also noted that the implementation he tested was stateless, meaning it did not remember earlier questions unless the developer handled that (Bisson, 2025). That was the state in July 2025, and it may have changed.</p>
+    <p><strong>What Google says.</strong> Google's guide to its generative AI search features does not mention NLWeb. It does say that Search does not use new machine-readable files or special markup for those features, and that structured data is not required for them, though still worth keeping for other reasons (Google Search Central, 2026). That statement covers Google Search only.</p>
+    <p><strong>What nobody has published.</strong> We could not find data showing that a site with NLWeb is named more often in AI answers, or how many agent queries a typical endpoint receives. This post is based on the published documentation. It is not a deployment we measured.</p>
+
+    <h2>Next steps</h2>
+    <p>Spend the hour on the foundation, not the new layer. Run your main pages through a structured data validator and fix the errors. Confirm that your business name, address, phone, hours, and services are marked up and match what your Google Business Profile says. If you have a catalog, menu, or event list, check that each item has its own page and its own markup. Then put NLWeb on a list to revisit in six months, and look for one thing when you do: a major assistant or your own platform documenting that it uses it.</p>
+
+    <h2>Orlando considerations</h2>
+    <p>No source here breaks out Central Florida, so this is our reasoning and not data. The local businesses with the most list-shaped content are the ones tied to visitors: attractions, hotels, vacation rentals, restaurants with long menus, event venues, and ticket sellers. Those are the Orlando sites where a question like "what's open late near the convention center with a kids' menu" has a real inventory behind it, and where a pilot could be worth a developer's time. For the area's law firms, contractors, medical and financial practices, the inventory is a handful of services, and accurate basic markup does the job.</p>
+
+    <h2>Frequently asked questions</h2>
+
+    <details>
+      <summary>Will installing NLWeb get my business recommended by ChatGPT or Google's AI?</summary>
+      <p>We could not find published evidence that it does. NLWeb makes a site answerable to agents that choose to query it. It is not a ranking signal that any major answer engine has documented. Google's own guide says Search doesn't use new machine-readable files or special markup for its generative AI features. No one can guarantee placement in an AI answer, including AnswerFoundry.</p>
+    </details>
+    <details>
+      <summary>Is NLWeb the same thing as llms.txt?</summary>
+      <p>No. An llms.txt file is a static text file that lists or summarizes a site's content. NLWeb is a running service: it takes a question, searches an index of your site's content, and returns an answer as structured data. One is a document and the other is software that someone has to host and maintain.</p>
+    </details>
+    <details>
+      <summary>Does NLWeb cost money?</summary>
+      <p>The code is free and published under the MIT license. Running it is not free. An NLWeb instance needs a language model to interpret questions and a vector database to hold your content, and someone pays for both and keeps them working. For a small site, that upkeep is usually the larger cost.</p>
+    </details>
+    <details>
+      <summary>Do I need schema markup before I can use NLWeb?</summary>
+      <p>In practice, yes. NLWeb is built on formats sites already publish, mainly Schema.org markup and RSS feeds, and its documentation says the reference implementation is designed for sites with structured lists such as products, recipes, attractions, and reviews. Clean structured data is the prerequisite, and it is worth having whether or not you ever install NLWeb.</p>
+    </details>
+
+    <h2>References</h2>
+    <p>Bisson, S. (2025, July 10). <em>NLWeb: Tapping MCP for natural language web search</em>. InfoWorld. <a href="https://www.infoworld.com/article/4019814/nlweb-tapping-mcp-for-natural-language-web-search.html">https://www.infoworld.com/article/4019814/nlweb-tapping-mcp-for-natural-language-web-search.html</a></p>
+    <p>Google Search Central. (2026, December 2). <em>Google's guide to optimizing for generative AI features on Google Search</em>. Google for Developers. <a href="https://developers.google.com/search/docs/fundamentals/ai-optimization-guide">https://developers.google.com/search/docs/fundamentals/ai-optimization-guide</a></p>
+    <p>Microsoft. (2025, May). <em>Introducing NLWeb: Bringing conversational interfaces directly to the web</em>. Microsoft Source. <a href="https://news.microsoft.com/source/features/company-news/introducing-nlweb-bringing-conversational-interfaces-directly-to-the-web/">https://news.microsoft.com/source/features/company-news/introducing-nlweb-bringing-conversational-interfaces-directly-to-the-web/</a></p>
+    <p>NLWeb. (n.d.). <em>NLWeb: Main reference implementation for NLWeb, implemented in Python</em> [Computer software]. GitHub. Retrieved December 15, 2026, from <a href="https://github.com/nlweb-ai/NLWeb">https://github.com/nlweb-ai/NLWeb</a></p>
+
+    <div class="disclaimer">
+      This article is for general informational purposes and isn't a guarantee of placement or performance in any AI system. ChatGPT, Perplexity, Google AI, and similar tools are operated by third parties outside AnswerFoundry's control, and their behavior changes without notice. Results vary by business, market, and competition.
+    </div>
+
+    <p class="byline">Written by Kenny Chantasi, DO, founder of AnswerFoundry.</p>
+    <p class="reviewed">Last updated: December 15, 2026</p>
+
+    <p style="margin-top:28px;color:var(--slate)">New protocols are worth understanding before they are worth buying. An AI visibility audit starts with what the engines say about your business today, and which of your own sources they are reading it from.</p>
+  </div>
+</article>
+
+<section id="main" class="final">
+  <div class="wrap">
+    <h2>Find out what AI says about your business.</h2>
+    <p>The audit takes two weeks. The blind spot lasts as long as you let it.</p>
+    <a class="btn" href="/answer-snapshot/">Get Your Free Answer Snapshot</a>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot">
+    <div>
+      <strong style="color:#fff">AnswerFoundry LLC</strong><br>
+      2445 S Hiawassee Rd, PMB 1021<br>
+      Orlando, FL 32835<br>
+      <a href="mailto:hello@answerfoundry.ai">hello@answerfoundry.ai</a>
+    </div>
+    <div style="text-align:right">
+      &copy; 2026 AnswerFoundry LLC. All rights reserved.<br>
+      Serving Orlando &amp; Central Florida &middot; Remote across Florida<br>
+      <a href="/about/">About</a> &middot; <a href="/faq/">FAQ</a> &middot; <a href="/pricing/">Pricing</a> &middot; <a href="/sample-audit/">Sample Audit</a> &middot; <a href="/blog/">Blog</a> &middot; <a href="/contact/">Contact</a><br>
+      <span class="foot-legal"><a href="/terms/">Terms</a> &middot; <a href="/privacy/">Privacy</a> &middot; <a href="/cookie-policy/">Cookies</a> &middot; <a href="/ai-disclaimer/">AI Visibility Disclaimer</a> &middot; <a href="/accessibility/">Accessibility</a> &middot; <a href="/sms-terms/">SMS Terms</a> &middot; <a href="/legal/">All policies</a></span>
+    </div>
+  </div>
+</footer>
+
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://answerfoundry.ai/#website","url":"https://answerfoundry.ai/","name":"AnswerFoundry","publisher":{"@id":"https://answerfoundry.ai/#org"}},{"@type":"ProfessionalService","@id":"https://answerfoundry.ai/#org","name":"AnswerFoundry LLC","url":"https://answerfoundry.ai/","telephone":"+1-321-321-9420","email":"hello@answerfoundry.ai","address":{"@type":"PostalAddress","streetAddress":"2445 S Hiawassee Rd PMB 1021","addressLocality":"Orlando","addressRegion":"FL","postalCode":"32835-6347","addressCountry":"US"},"areaServed":[{"@type":"City","name":"Orlando"},{"@type":"State","name":"Florida"}],"hasOfferCatalog":{"@type":"OfferCatalog","name":"AI Visibility Services","itemListElement":[{"@type":"Offer","itemOffered":{"@type":"Service","name":"AI Visibility Score","description":"A measured audit of how ChatGPT, Gemini, Perplexity, and Google AI Overviews describe and recommend your business versus competitors.","serviceType":"AI visibility audit"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Schema & Structure Repair","description":"Structured data (JSON-LD), entity consistency, and technical fixes so AI engines can parse, verify, and cite your business.","serviceType":"Structured data optimization"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Answer-Ready Content","description":"Content engineered to be quoted by answer engines: direct answers, FAQs, and citation-worthy pages.","serviceType":"Answer engine optimization content"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Local Signal Alignment","description":"Google Business Profile, reviews, and local directory alignment so AI assistants trust your local presence in Orlando and Central Florida.","serviceType":"Local SEO"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Monthly AI Monitoring","description":"Ongoing tracking of how AI engines describe, rank, and recommend your business, with plain-English monthly reports.","serviceType":"AI visibility monitoring"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Owner's Roadmap","description":"A prioritized 90-day action plan translating audit findings into fixes ordered by impact.","serviceType":"Marketing strategy consulting"}}]}}]}</script><script src="https://widgets.leadconnectorhq.com/loader.js" data-resources-url="https://widgets.leadconnectorhq.com/chat-widget/loader.js" data-widget-id="6a75158f378a8b468f4fa163" data-source="WEB_USER"></script></body>
+</html>
