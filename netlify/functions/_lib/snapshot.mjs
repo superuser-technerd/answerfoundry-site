@@ -11,7 +11,7 @@
  *   - the score names its own formula so it can be argued with
  */
 import { b64u, sign, esc, mail, shell, SITE, NOTIFY, STRIPE_AUDIT_LINK } from "./util.mjs";
-import { coverage } from "./engines.mjs";
+import { coverage, isControl } from "./engines.mjs";
 
 /** Blob store holding prepared-but-unsent snapshots, awaiting approval. */
 export const STORE = "snapshots";
@@ -26,20 +26,21 @@ export const FREE_GAP_COUNT = 3;
 export function scoreFromRuns(runs) {
     const ok = runs.filter((r) => r && r.ok);
     const scored = ok.filter((r) => r.scored);
-    const branded = ok.find((r) => !r.scored);
+    const controls = ok.filter(isControl);
 
-  if (!scored.length && !branded) {
+  if (!scored.length) {
         return { score: null, appears: "no engine returned a usable answer", rate: null, scoredCount: 0, appearedCount: 0 };
   }
 
   const appeared = scored.filter((r) => r.appeared);
     const rate = scored.length ? appeared.length / scored.length : 0;
-    const brandedKnown = branded ? !!branded.appeared : false;
+    const recognition = controls.filter(r => r.appeared).length / (controls.length || 1);
+    const brandedKnown = recognition > 0;
 
   // If there is no branded control, don't silently score its 30% as zero —
   // renormalise onto what actually ran.
-  const score = branded
-      ? Math.round((W_UNBRANDED * rate + W_BRANDED * (brandedKnown ? 1 : 0)) * 100)
+  const score = controls.length
+      ? Math.round((W_UNBRANDED * rate + W_BRANDED * recognition) * 100)
         : Math.round(rate * 100);
 
   return {
@@ -48,7 +49,7 @@ export function scoreFromRuns(runs) {
         scoredCount: scored.length,
         appearedCount: appeared.length,
         brandedKnown,
-        hasBranded: !!branded,
+        hasBranded: !!controls.length, recognition,
         appears: scored.length
           ? `${appeared.length} of ${scored.length} unbranded ${scored.length === 1 ? "query" : "queries"}`
                 : "no unbranded query completed",
@@ -56,7 +57,7 @@ export function scoreFromRuns(runs) {
 }
 
 export function verdictFor(s, business) {
-    if (s.score === null) return `No engine returned a usable answer, so no score could be calculated for ${business}.`;
+    if (s.score === null) return `No usable unbranded answer was available, so no score could be calculated for ${business}.`;
     if (s.appearedCount === 0 && !s.brandedKnown)
           return `${business} was not named in any unbranded query, and the branded check did not return a recognisable description either. That points at an entity problem before a discovery one.`;
     if (s.appearedCount === 0)
@@ -75,7 +76,7 @@ export function platformRows(runs) {
                   name: c.name,
                   tested: c.live && usable.length > 0,
                   appeared: usable.some((r) => r.scored && r.appeared),
-                  note: !c.live ? "not queried — no API access configured" : usable.length ? c.how : "queried, but no usable answer returned",
+                  note: !mine.length ? "not queried this cycle" : !c.live ? "not queried — no API access configured" : usable.length ? c.how : "queried, but no usable answer returned",
           };
     });
 }
@@ -83,7 +84,7 @@ export function platformRows(runs) {
 export function competitorsFrom(runs) {
     const tally = new Map();
     for (const r of runs) {
-          if (!r?.ok) continue;
+          if (!r?.ok || !r.scored) continue;
           for (const name of r.competitorsNamed || []) {
                   const k = name.toLowerCase();
                   tally.set(k, { name, count: (tally.get(k)?.count || 0) + 1 });
@@ -94,7 +95,7 @@ export function competitorsFrom(runs) {
 
 /** Accuracy is reported, not judged — we have no ground truth to check against. */
 export function accuracyFrom(runs, business) {
-    const branded = runs.find((r) => r?.ok && !r.scored);
+    const branded = runs.find((r) => r?.ok && isControl(r) && r.appeared) || runs.find(r => r?.ok && isControl(r));
     if (!branded) return "The branded check did not complete, so nothing can be said about accuracy.";
     if (!branded.appeared)
           return `Asked directly about ${business}, the assistant did not return a recognisable description. Nothing to check for accuracy — the gap is recognition, not correctness.`;

@@ -132,12 +132,12 @@ export function renderReport({ intake, site, runs, scoreObj, planObj, reference,
     const content = contentFindings(site);
     const scored = runs.filter((r) => r.ok && r.scored);
     const appeared = scored.filter((r) => r.appeared);
-    const failed = runs.filter((r) => !r.ok);
-    const platforms = [...new Set(runs.map((r) => r.platform))];
+    const failed = runs.filter((r) => !r.ok && !r.absent);
+    const platforms = [...new Set(runs.filter(r => r.ok).map((r) => r.platform))];
     const cov = coverage();
     const kindOf = (platform) => /SerpApi|AI Overviews/i.test(platform) ? "serp"
           : /Copilot/i.test(platform) ? "capture" : "api";
-    const usedProviders = platforms.map((p) => ({ label: p, kind: kindOf(p) }));
+    const usedProviders = [...new Set(runs.map(r => r.platform))].map((p) => ({ label: p, kind: kindOf(p) }));
     const disc = scopeDisclosure(usedProviders);
     const date = new Date().toISOString().slice(0, 10);
     const biz = intake.business || "your business";
@@ -210,6 +210,8 @@ export function renderReport({ intake, site, runs, scoreObj, planObj, reference,
                                      // So the verdict is driven by runs that actually came back OK.
                                      const mine = runs.filter((r) => c.match.test(r.platform || ""));
                             const okRuns = mine.filter((r) => r.ok);
+                            const absent = mine.filter(r => r.absent).length;
+                            if (absent && absent === mine.length) return [c.name, { v: "No overview", sev: "l" }, "No overview displayed. Excluded from discovery."];
                             const failed = mine.length - okRuns.length;
                             const n = okRuns.length;
 
@@ -242,7 +244,7 @@ export function renderReport({ intake, site, runs, scoreObj, planObj, reference,
       <p>Prompts are written the way a prospective customer would ask, not the way a marketer would search. The set was fixed before any result was seen.</p>
           ${tbl(["Family", "Measures", "Count"], [...new Set(runs.map((r) => r.family))].map((f) => [
                   `<strong>${esc(f)}</strong>`,
-                  f === "Branded control" ? "Baseline — separates a discovery failure from an indexing failure"
+                  f === "Branded control" ? "Direct recognition only, excluded from discovery"
                     : f === "Comparative" ? "How you are characterised directly against a named rival"
                     : f === "Customer's own question" ? "Your customers' actual wording, supplied by you at onboarding"
                     : "Whether you are a candidate answer at all for unbranded, high-intent demand",
@@ -251,7 +253,7 @@ export function renderReport({ intake, site, runs, scoreObj, planObj, reference,
                     <h3>Rules of the method</h3>
                         <ul>
                               <li><strong>Fixed in advance.</strong> No prompt was added or dropped once results were seen.</li>
-                                    <li><strong>Every run logged, favourable or not.</strong> ${failed.length ? `${failed.length} run(s) errored and are listed in §5 rather than quietly dropped.` : "Nothing was re-run to get a better answer."}</li>
+                                    <li><strong>Every run logged, favourable or not.</strong> ${failed.length ? `${failed.length} run(s) errored and are listed in §5 rather than quietly dropped.` : "Only temporary errors may trigger a retry."}</li>
                                           <li><strong>One cycle, one day.</strong> Every result here carries the same date. AI answers change; a single cycle is a snapshot.</li>
                                                 <li><strong>Exact text preserved</strong>, so the next cycle is comparable to this one.</li>
                                                     </ul>`);
@@ -264,15 +266,15 @@ export function renderReport({ intake, site, runs, scoreObj, planObj, reference,
                         ${tbl(["#", "Platform", "Prompt", "Named?", "Pos.", "Also named", "Sources cited"],
                                     runs.map((r, i) => [
                                               String(i + 1), esc(r.platform), esc(r.prompt),
-                                              r.ok ? (r.appeared ? { v: "Yes", sev: "ok" } : { v: "No", sev: "h" }) : { v: "Error", sev: "m" },
+                                              r.ok ? (r.appeared ? { v: "Yes", sev: "ok" } : { v: "No", sev: "h" }) : { v: r.absent ? "No overview" : "Error", sev: "m" },
                                               r.position ? String(r.position) : "—",
                                               r.ok ? ((r.competitorsNamed || []).map(esc).join(", ") || "—") : esc(r.error || ""),
                                               r.ok ? ((r.citedDomains || []).slice(0, 4).map((d) => `<code>${esc(d)}</code>`).join(" ") || "none shown") : "—",
                                             ]), "t dense")}
                                                 <p class="vl">Full responses</p>
                                                     ${runs.filter((r) => r.ok).map((r, i) => `<details><summary>Run ${i + 1} — ${esc(r.platform)} · ${esc(r.model)} · ${esc(r.ranAt)}</summary>
-                                                          <pre>${esc(r.prompt)}\n\n---\n\n${esc(r.response || "")}</pre></details>`).join("")}
-                                                              <p class="note">Responses are stored verbatim and truncated only for length. Where a response was unflattering it appears here unedited.</p>`);
+                                                          <pre>${esc(r.prompt)}\n\n---\n\n${esc(r.response || "")}\n\n${esc((r.citations || []).map(c => c.url).join("\n"))}</pre></details>`).join("")}
+                                                              <p class="note">Completed responses are shown with their available citation URLs. Where a response was unflattering it appears here unedited.</p>`);
 
   /* 6 */ push("Competitors appearing", compTally.size || competitors.length ? `
       <p>Characterised only by what was observed in these answers. No judgment is offered about anyone's quality of work.</p>
@@ -290,7 +292,7 @@ export function renderReport({ intake, site, runs, scoreObj, planObj, reference,
           ${(() => {
                   const rows = [];
                   let i = 1;
-                  const branded = runs.find((r) => r.ok && !r.scored);
+                  const branded = runs.find((r) => r.ok && r.family === "Branded control");
                   if (branded) rows.push([String(i++), "How the branded control run described you",
                                                   esc(branded.platform), esc((branded.response || "").slice(0, 220)) + "…",
                                           { v: branded.appeared ? "Review" : "High", sev: branded.appeared ? "m" : "h" }]);
@@ -375,8 +377,8 @@ export function renderReport({ intake, site, runs, scoreObj, planObj, reference,
                   ...(intake.compliance ? [["You told us at onboarding: “" + esc(String(intake.compliance).slice(0, 300)) + "”",
                                                     "Recorded so that no recommendation in this report asks you to publish something you can't", { v: "Noted", sev: "ok" }]] : []),
                   ...((() => {
-                            const branded = runs.find((r) => r.ok && !r.scored);
-                            return branded && branded.appeared ? [["An AI assistant is describing your business unprompted",
+                            const branded = runs.find((r) => r.ok && r.family === "Branded control");
+                            return branded && branded.appeared ? [["An AI assistant described your business when asked directly",
                                                                              "Its description is in §5. If any of it is wrong, that wrongness is being repeated to customers, and correcting the underlying source is the only fix", { v: "High", sev: "h" }]] : [];
                   })()),
                   ...(!(site.pages || []).some((p) => p.hasPrice) && (topDomains.length && !domTally.has(ownDomain))

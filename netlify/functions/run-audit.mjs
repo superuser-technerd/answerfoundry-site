@@ -14,7 +14,7 @@
 import { json, bad, sign, verify, mail, shell, esc, SITE, NOTIFY } from "./_lib/util.mjs";
 import { getJson, putJson, put } from "./_lib/blobs.mjs";
 import { discover, crawlBatch, PAGE_CAP } from "./_lib/crawl.mjs";
-import { buildPrompts, configuredProviders, runOne, providers } from "./_lib/engines.mjs";
+import { buildPrompts, configuredProviders, runBatch, coverageIssue } from "./_lib/engines.mjs";
 import { score, plan } from "./_lib/score.mjs";
 import { renderReport } from "./_lib/render.mjs";
 
@@ -141,16 +141,9 @@ export default async (req, context) => {
               if (!job.plan.length) {
                         job.stage = "finish";
               } else {
-                        const batch = job.plan.splice(0, ENGINE_BATCH);
-                        for (const item of batch) {
-                                    const provider = providers.find((p) => p.id === item.providerId);
-                                    if (!provider) continue;
-                                    const r = await runOne({
-                                                  provider, prompt: item.prompt, business: job.intake.business,
-                                                  competitors: job.intake.competitorList || [],
-                                    });
-                                    if (r) job.runs.push(r);
-                        }
+                        const batch = job.plan.slice(0, Math.min(ENGINE_BATCH, 4));
+                        job.runs.push(...await runBatch(batch, job.intake));
+                        job.plan.splice(0, batch.length);
                         if (!job.plan.length) job.stage = "finish";
               }
               job.lockedAt = null;   // release before handing on
@@ -162,7 +155,9 @@ export default async (req, context) => {
 
       /* -------------------------------------------------------- 4. finish */
       if (job.stage === "finish") {
-              const scoreObj = score({ site: job.site, runs: job.runs, intake: job.intake });
+              const issue = coverageIssue(job.runs);
+    if (issue) throw Object.assign(Error(issue), { held: true });
+    const scoreObj = score({ site: job.site, runs: job.runs, intake: job.intake });
               const { technicalFindings } = await import("./_lib/crawl.mjs");
               const planObj = plan(technicalFindings(job.site), scoreObj, job.intake);
               const { html, stats } = renderReport({
@@ -170,7 +165,8 @@ export default async (req, context) => {
                         reference: ref, tier: job.tier,
               });
 
-            await put(STORE, `${ref}/report.html`, html);
+            const written = await put(STORE, `${ref}/report.html`, html);
+    if (!written.ok || (process.env.NETLIFY && written.backend !== "blobs")) throw Object.assign(Error("Report persistence failed"), {held:true});
               job.stage = "done";
               job.stats = stats;
               job.reportPath = `/r/?id=${encodeURIComponent(ref)}&s=${sign("report:" + ref)}`;
@@ -230,7 +226,7 @@ export default async (req, context) => {
           console.error(`[audit ${ref}] stage ${job.stage} failed`, e);
           job.errors = (job.errors || []).concat({ stage: job.stage, error: String(e.message).slice(0, 300), at: new Date().toISOString() });
           job.attempts = (job.attempts || 0) + 1;
-          if (job.attempts >= 3) {
+          if (e.held || job.attempts >= 3) {
                   job.stage = "failed";
                   job.lockedAt = null;   // release before handing on
             await putJson(STORE, `${ref}/job`, job);
@@ -240,14 +236,14 @@ export default async (req, context) => {
                             subject: `AUDIT FAILED · ${job.intake?.business || ref} — needs you`,
                             html: shell({
                                         heading: `Automated audit failed: ${esc(job.intake?.business || ref)}`,
-                                        body: `<p>Three attempts, all failed. The client has paid and is waiting.</p>
+                                        body: `<p>Automatic delivery stopped. The client has paid and is waiting.</p>
                                                     <p style="font-size:13px;color:#98a2b3">${ref} · last error at stage <strong>${esc(job.errors.at(-1).stage)}</strong>:
                                                                 ${esc(job.errors.at(-1).error)}</p>
                                                                             <p>Their intake is in the <code>audit-intake</code> form in Netlify. Run it by hand and deliver with
                                                                                         <code>tools/publish-report.sh</code>, and email them today rather than tomorrow.</p>`,
                             }),
                   });
-                  return bad("Audit failed after 3 attempts — operator notified", 500);
+                  return bad("Audit held — operator notified", 500);
           }
           job.lockedAt = null;   // release before handing on
       await putJson(STORE, `${ref}/job`, job);

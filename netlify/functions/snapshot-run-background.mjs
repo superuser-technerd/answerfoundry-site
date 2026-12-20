@@ -18,7 +18,7 @@
  */
 import { json, verify, mail, shell, esc, ref as mkRef, NOTIFY } from "./_lib/util.mjs";
 import { putJson } from "./_lib/blobs.mjs";
-import { buildPrompts, configuredProviders, snapshotProviders, runOne } from "./_lib/engines.mjs";
+import { buildPrompts, configuredProviders, snapshotProviders, runOne, coverageIssue, SNAPSHOT_ENGINES, isControl } from "./_lib/engines.mjs";
 import { buildPayload, fitPayload, scoreFromRuns, emailSnapshotToLead, STORE } from "./_lib/snapshot.mjs";
 
 /** Unbranded prompts to run for a free snapshot. Each one costs money. */
@@ -42,30 +42,11 @@ export default async (req) => {
   const log = (...a) => console.log(`[snapshot ${reference}]`, ...a);
 
   try {
-    // Free snapshots are narrowed by ENGINE COUNT, never by model quality — every
-    // engine below runs the identical flagship model a paid audit uses, so the
-    // "named / not named" verdict carries the same weight. A cheaper model would
-    // name fewer businesses, understating a prospect's visibility and inflating
-    // the very problem we then quote to fix; that is not a trade worth cents.
-    //
-    // The metered SERP providers are excluded too: a snapshot is 4 prompts and each
-    // AI-Overviews prompt costs up to 2 SerpApi searches, so at the daily snapshot
-    // ceiling free traffic would burn a 250/month quota in about a day and a half
-    // and leave paying customers with nothing. Paid audits still get the full set.
-    let providers = snapshotProviders();
-    // A mistyped SNAPSHOT_ENGINES must degrade to "run something" rather than
-    // silently ship an empty snapshot that reads as "you appear nowhere".
-    if (!providers.length) {
-      providers = configuredProviders().filter((p) => p.kind === "api");
-      if (providers.length) log("SNAPSHOT_ENGINES matched no configured engine — falling back to all API engines");
+    const providers = snapshotProviders();
+    if (providers.length < 2 || providers.length !== new Set(SNAPSHOT_ENGINES).size) {
+      await notifyFailure({reference, intake, reason: "Snapshot provider configuration incomplete. No calls made."});
+      return json({ok:false, held:true});
     }
-    log("snapshot engines:", providers.map((p) => p.id).join(", ") || "none");
-    if (!providers.length) {
-      log("no providers configured — aborting before any spend");
-      await notifyFailure({ reference, intake, reason: "No AI provider API keys are configured, so nothing could be queried." });
-      return json({ ok: false, error: "no providers" });
-    }
-
     const all = buildPrompts({
       service: intake.service,
       city: intake.city,
@@ -74,7 +55,7 @@ export default async (req) => {
       questions: intake.question ? [intake.question] : [],
     });
     const scored = all.filter((p) => p.scored).slice(0, LEAN_SCORED);
-    const branded = all.find((p) => !p.scored);
+    const branded = all.find(isControl);
     const prompts = branded ? [...scored, branded] : scored;
 
     const jobs = [];
@@ -91,6 +72,13 @@ export default async (req) => {
     const usable = runs.filter((r) => r.ok);
     log(`${usable.length}/${runs.length} calls returned usable answers`);
 
+    const issue = coverageIssue(runs, LEAN_SCORED, providers.map(p => p.id));
+    const saved = await putJson(STORE, `${reference}/evidence`, { runs, issue });
+    if (!saved.ok || (process.env.NETLIFY && saved.backend !== "blobs")) throw Error("Could not persist evidence");
+    if (issue) {
+      await notifyFailure({ reference, intake, reason: issue });
+      return json({ ok: false, held: true, reference });
+    }
     const payload = buildPayload({ intake, scan, runs, reference });
     const { payload: fitted, url, trimmed, tight } = fitPayload(payload);
     if (trimmed) log("payload trimmed to fit the link budget", tight ? "(still tight)" : "");
@@ -104,8 +92,7 @@ export default async (req) => {
 
     await putJson(STORE, `${reference}/snapshot`, {
       reference, createdAt: new Date().toISOString(), intake, payload: fitted, url,
-      runs: runs.map((r) => ({ platform: r.platform, prompt: r.prompt, scored: r.scored, ok: r.ok,
-        appeared: r.appeared, error: r.error || null, response: String(r.response || "").slice(0, 1500) })),
+      runs,
       sent: !!sentResult?.ok,
       sentAt: sentResult?.ok ? new Date().toISOString() : null,
     });

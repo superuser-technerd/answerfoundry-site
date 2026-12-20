@@ -11,7 +11,13 @@
  * below deliberately gives "no change" its own column and its own count.
  */
 
-const key = (r) => `${r.platform}||${r.prompt}`;
+const key = r => JSON.stringify([r.providerId || r.platform, r.prompt, r.family, r.scored,
+  r.version, r.model, r.settings]);
+export function comparable(a, b) {
+  if (!a.length || a.length !== b.length) return false;
+  const sorted = rows => rows.map(r => JSON.stringify([key(r), r.ok, !!r.absent])).sort();
+  return JSON.stringify(sorted(a)) === JSON.stringify(sorted(b));
+}
 
 /** Pair runs from two cycles by platform + exact prompt text. */
 export function diffRuns(baseRuns = [], nowRuns = []) {
@@ -74,6 +80,8 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) =>
  * someone who did not commission the work and is looking for the catch.
  */
 export function renderComparison({ baseline, current, cycleNumber, baselineDate, currentDate, scoreBase, scoreNow }) {
+    if (!comparable(baseline, current)) return `<section id="s21"><h2>21. New measurement baseline</h2>
+      <p>Coverage, prompts, scoring rules or provider settings changed. No visibility trend is inferred across these cycles.</p></section>`;
     const d = diffRuns(baseline, current);
     const c = diffCitations(baseline, current);
     const sBase = shareOf(baseline), sNow = shareOf(current);
