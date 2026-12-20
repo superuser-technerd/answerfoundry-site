@@ -15,10 +15,10 @@ import { sign, mail, shell, esc, isAdminToken, SITE, NOTIFY } from "./_lib/util.
 import { getJson, putJson, put } from "./_lib/blobs.mjs";
 import { upsertJob } from "./_lib/jobindex.mjs";
 import { discover, crawlBatch, technicalFindings, PAGE_CAP } from "./_lib/crawl.mjs";
-import { configuredProviders, runOne, providers } from "./_lib/engines.mjs";
+import { configuredProviders, runBatch, coverageIssue, VERSION, buildPrompts } from "./_lib/engines.mjs";
 import { score, plan } from "./_lib/score.mjs";
 import { renderReport } from "./_lib/render.mjs";
-import { renderComparison, shareOf } from "./_lib/compare.mjs";
+import { renderComparison, shareOf, comparable } from "./_lib/compare.mjs";
 
 const STORE = "audits";
 const CRAWL_BATCH = 6;
@@ -63,20 +63,26 @@ export default async (req) => {
     }
     log("re-crawled", site.pages.length, "pages");
 
-  // ---- the SAME prompts, against whatever engines are configured now
+  // Preserve v2 wording. Migrate legacy jobs once and archive the prior baseline.
+  const prompts = baselineRuns.length && baselineRuns.every(r => r.version === VERSION)
+    ? job.prompts : buildPrompts({ ...job.intake, competitors: job.intake.competitorList,
+      questions: job.intake.questionList });
+  const active = configuredProviders();
+  const planItems = prompts.flatMap(prompt => active.map(p => ({prompt, providerId:p.id})));
   const runs = [];
-    const active = configuredProviders();
-    for (const prompt of job.prompts) {
-      for (const pr of active) {
-        if (Date.now() - started > TIME_BUDGET_MS) break;
-        const provider = providers.find((p) => p.id === pr.id);
-        const r = await runOne({ provider, prompt, business: job.intake.business, competitors: job.intake.competitorList || [] });
-        runs.push(r || {
-          ok: false, platform: provider.label, model: "—", family: prompt.family, scored: prompt.scored,
-          prompt: prompt.text, ranAt: new Date().toISOString(), error: "provider not configured at run time", appeared: null,
-        });
-      }
-    }
+  for (let i = 0; i < planItems.length; i += 4) {
+    if (Date.now() - started > TIME_BUDGET_MS) break;
+    runs.push(...await runBatch(planItems.slice(i, i + 4), job.intake));
+  }
+  const issue = coverageIssue(runs) || (runs.length !== planItems.length && "Incomplete retest");
+  if (issue) {
+    await putJson(STORE, `${ref}/held-${Date.now()}`, {runs, issue});
+    throw Object.assign(Error(issue), {held:true});
+  }
+  const reset = !comparable(baselineRuns, runs);
+  if (reset) await putJson(STORE, `${ref}/baseline-before-${cycleNumber}`, {
+    baselineRuns, baselineDate, score:job.baselineScore ?? job.stats?.score, prompts:job.prompts
+  });
     log("re-ran", runs.length, "engine runs across", active.length, "engines");
 
   // ---- score, render, then append the comparison
@@ -95,13 +101,14 @@ export default async (req) => {
       m.replace("</ol>", `<li><a href="#s21">Movement since baseline &mdash; cycle ${cycleNumber}</a></li></ol>`));
 
   await put(STORE, `${ref}/cycle-${cycleNumber}.json`, JSON.stringify({ cycleNumber, runs, stats, at: new Date().toISOString() }));
-    await put(STORE, `${ref}/report.html`, withComparison);
+    const written = await put(STORE, `${ref}/report.html`, withComparison);
+    if (!written.ok || (process.env.NETLIFY && written.backend !== "blobs")) throw Object.assign(Error("Report persistence failed"), {held:true});
 
   const now = new Date().toISOString();
     Object.assign(job, {
       cycles: cycleNumber, lastCycleAt: now, stats,
-      baselineRuns, baselineAt: job.baselineAt || job.finishedAt,
-      baselineScore: job.baselineScore ?? job.stats?.score,
+      prompts, baselineRuns: reset ? runs : baselineRuns, baselineAt: reset ? now : job.baselineAt || job.finishedAt,
+      baselineScore: reset ? stats.score : job.baselineScore ?? job.stats?.score,
       runs, site, finishedAt: now, lockedAt: null,
     });
     await putJson(STORE, `${ref}/job`, job);
@@ -111,7 +118,7 @@ export default async (req) => {
     });
 
   const url = `${SITE}${job.reportPath}`;
-    const sBase = shareOf(baselineRuns), sNow = shareOf(runs);
+    const sBase = reset ? null : shareOf(baselineRuns), sNow = shareOf(runs);
     const move = (sBase == null || sNow == null) ? "not comparable" :
       sNow > sBase ? `up ${sNow - sBase} points` : sNow < sBase ? `down ${sBase - sNow} points` : "unchanged";
 
@@ -119,9 +126,9 @@ export default async (req) => {
     to: job.intake.email, replyTo: NOTIFY, tag: "retest",
     subject: `Cycle ${cycleNumber} results — ${job.intake.business}`,
     html: shell({
-      preheader: `Share of answer ${move}. Score ${job.baselineScore ?? "—"} → ${stats.score}.`,
+      preheader: reset ? "A new measurement baseline is available." : `Share of answer ${move}. Score ${job.baselineScore ?? "—"} → ${stats.score}.`,
       heading: `Cycle ${cycleNumber} is in`,
-      body: `<p>We re-ran the identical prompt set against the same engines and re-crawled your site. The
+      body: reset ? `<p>We established a new baseline because the method or coverage changed. Your current score is ${stats.score}. See section 21 for why we are withholding a trend comparison.</p>` : `<p>We re-ran the identical prompt set against the same engines and re-crawled your site. The
       comparison is §21 of your report, and it reports what didn't move as prominently as what did.</p>
       <p style="font-size:15px"><strong>Share of answer: ${move}.</strong> Visibility score
       ${job.baselineScore ?? "—"} &rarr; ${stats.score}.</p>
@@ -154,6 +161,6 @@ export default async (req) => {
       subject: `RE-TEST FAILED · ${job.intake?.business || ref}`,
       html: shell({ heading: "Re-test failed", body: `<p>${esc(ref)}</p><p>${esc(String(e.message).slice(0, 300))}</p>` }),
     });
-    return new Response("error", { status: 500 });
+    return new Response(e.held ? "held" : "error", { status: e.held ? 200 : 500 });
   }
 };

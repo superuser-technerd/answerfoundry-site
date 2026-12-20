@@ -98,10 +98,8 @@ export function score({ site, runs, intake }) {
                 reasons.push(`named in ${appeared.length} of ${scored.length} scored unbranded runs (${Math.round(rate * 100)}%)`);
                 const firsts = appeared.filter((r) => r.position === 1).length;
                 if (firsts) reasons.push(`named first in ${firsts}`);
-                const branded = runs.find((r) => r.ok && !r.scored);
-                if (branded) reasons.push(branded.appeared
-                                                  ? "the branded control run did return the business, so this is a discovery problem rather than an indexing one"
-                                                  : "the branded control run did not return the business either, which points at an indexing or entity problem before a discovery one");
+                const controls = runs.filter(r => r.ok && r.family === "Branded control");
+                if (controls.length) reasons.push("named in " + controls.filter(r => r.appeared).length + " of " + controls.length + " direct branded checks");
         } else reasons.push("no scored runs completed");
         cats.push({ name: "Answer presence", max: 25, value: clamp(v, 25), reasoning: reasons.join("; ") + "." });
   }

@@ -20,7 +20,7 @@ import { sign, mail, shell, esc, SITE, NOTIFY } from "./_lib/util.mjs";
 import { getJson, putJson, put } from "./_lib/blobs.mjs";
 import { upsertJob } from "./_lib/jobindex.mjs";
 import { discover, crawlBatch, technicalFindings, PAGE_CAP } from "./_lib/crawl.mjs";
-import { buildPrompts, configuredProviders, runOne, providers } from "./_lib/engines.mjs";
+import { buildPrompts, configuredProviders, runBatch, coverageIssue } from "./_lib/engines.mjs";
 import { score, plan } from "./_lib/score.mjs";
 import { renderReport } from "./_lib/render.mjs";
 
@@ -106,21 +106,9 @@ export default async (req) => {
 
   /* ------------------------------------------------------------- engines */
   while (job.stage === "engines" && (job.plan || []).length && !outOfTime()) {
-    const item = job.plan.shift();
-    const provider = providers.find((p) => p.id === item.providerId);
-    if (provider) {
-      const r = await runOne({
-        provider, prompt: item.prompt, business: job.intake.business,
-        competitors: job.intake.competitorList || [],
-      });
-      // A null result means the provider key vanished mid-run. Record it rather
-    // than silently logging nothing, so §5 and §20 can be honest about it.
-    job.runs.push(r || {
-      ok: false, platform: provider.label, model: "—", family: item.prompt.family,
-      scored: item.prompt.scored, prompt: item.prompt.text, ranAt: new Date().toISOString(),
-      error: "provider not configured at run time", appeared: null,
-    });
-    }
+    const batch = job.plan.slice(0, 4);
+    job.runs.push(...await runBatch(batch, job.intake));
+    job.plan.splice(0, batch.length);
     await save();
     log(`engines: ${job.runs.length} logged, ${job.plan.length} left`);
   }
@@ -128,13 +116,16 @@ export default async (req) => {
 
   /* -------------------------------------------------------------- finish */
   if (job.stage === "finish") {
+    const issue = coverageIssue(job.runs);
+    if (issue) throw Object.assign(Error(issue), { held: true });
     const scoreObj = score({ site: job.site, runs: job.runs, intake: job.intake });
     const planObj = plan(technicalFindings(job.site), scoreObj, job.intake);
     const { html, stats } = renderReport({
       intake: job.intake, site: job.site, runs: job.runs, scoreObj, planObj,
       reference: ref, tier: job.tier,
     });
-    await put(STORE, `${ref}/report.html`, html);
+    const written = await put(STORE, `${ref}/report.html`, html);
+    if (!written.ok || (process.env.NETLIFY && written.backend !== "blobs")) throw Object.assign(Error("Report persistence failed"), {held:true});
     job.stats = stats;
     job.reportPath = `/r/?id=${encodeURIComponent(ref)}&s=${sign("report:" + ref)}`;
     job.finishedAt = new Date().toISOString();
@@ -209,7 +200,7 @@ export default async (req) => {
     job.errors = (job.errors || []).concat({ stage: job.stage, error: String(e.message).slice(0, 300), at: new Date().toISOString() });
     job.attempts = (job.attempts || 0) + 1;
     job.lockedAt = null;
-    if (job.attempts >= 3) {
+    if (e.held || job.attempts >= 3) {
       job.stage = "failed";
       await putJson(STORE, `${ref}/job`, job);
       await upsertJob({ ref, stage: "failed", lastError: job.errors.at(-1)?.error });
@@ -218,7 +209,7 @@ export default async (req) => {
         subject: `AUDIT FAILED · ${job.intake?.business || ref} — needs you`,
         html: shell({
           heading: `Automated audit failed: ${esc(job.intake?.business || ref)}`,
-          body: `<p>Three attempts, all failed. The client has paid and is waiting.</p>
+          body: `<p>Automatic delivery stopped. The client has paid and is waiting.</p>
           <p style="font-size:13px;color:#98a2b3">${esc(ref)} · last error at stage
           <strong>${esc(job.errors.at(-1).stage)}</strong>: ${esc(job.errors.at(-1).error)}</p>
           <p>Their intake is in the <code>audit-intake</code> form in Netlify. Run it by hand and email them today.</p>`,

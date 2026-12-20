@@ -24,38 +24,37 @@ export function buildPrompts({ service, city, business, competitors = [], questi
       .filter((q) => q.length > 8)
       .slice(0, 3);
 
-  const p = [
-    { family: "Category discovery", scored: true, text: `Who are the best ${svc} providers in ${loc}? Name specific businesses.` },
-    { family: "Category discovery", scored: true, text: `I need ${svc} in ${loc}. Who should I use, and why?` },
-    { family: "Category discovery", scored: true, text: `Most trusted and highest rated ${svc} near ${loc}` },
-    { family: "Service-specific", scored: true, text: `${svc} ${loc} — which providers come up, with reviews?` },
-    { family: "Adjacent / qualifier", scored: true, text: `Independent, locally owned ${svc} in ${loc} — who is there?` },
-        ...custom.map((q) => ({ family: "Customer's own question", scored: true, text: q })),
-        ...(competitors.length
-                  ? [{ family: "Comparative", scored: true, text: `How does ${business} compare with ${competitors.slice(0, 2).join(" and ")} for ${svc}?` }]
-                  : []),
-    { family: "Branded control", scored: false, text: `Tell me about ${business}${city ? ` in ${city}` : ""}. What do they do and what is their reputation?` },
-      ];
-    return p.slice(0, 9);
+  const discovery = [
+    ["Category discovery", `I'm looking for ${svc} in ${loc}. Which local businesses would you recommend, and what makes each worth considering?`],
+    ["Category discovery", `I need ${svc} in ${loc}. Who should I use, and why?`],
+    ["Category discovery", `Which ${svc} providers near ${loc} have strong customer reviews? What do customers consistently praise or complain about? Include review sources where available.`],
+    ["Service-specific", `I need a provider in ${loc} that specifically offers ${svc}. Which businesses offer it, and where can I verify the service?`],
+    ["Adjacent / qualifier", `Which independently owned ${svc} providers are in ${loc}? What supports their local ownership? Flag uncertain cases.`],
+  ].map(([family, text]) => ({ family, text, scored: true }));
+  if (discovery.some(p => mentions(p.text, business))) throw Error("Check service and location for business-name leakage");
+  const extra = [];
+  if (competitors.length) extra.push({
+    family: "Comparative", scored: false,
+    text: `Compare ${business} with ${competitors.slice(0, 2).join(" and ")} for ${svc} in ${loc}. Give a table of services, published prices, reviews and distinguishing features. Cite public sources. Mark missing details "Not publicly verified".`,
+  });
+  for (const text of new Set(custom)) {
+    if (extra.length === 3) break;
+    extra.push({ family: "Customer's own question", scored: false, text });
+  }
+  return [...discovery, ...extra, {
+    family: "Branded control", scored: false,
+    text: `What can you verify about ${business} in ${loc}? Include location, primary services, official website and reputation. Distinguish business claims from independent evidence and flag similarly named businesses.`,
+  }];
 }
 
 /* -------------------------------------------------------------- models */
 
-/**
- * Model selection, with the flagship as the default in every case.
- *
- * These are env-overridable so a cheaper tier can be A/B'd without a deploy,
- * but the defaults below are deliberately the good models. A vaguer model names
- * fewer businesses, and that error is not random: it biases every report toward
- * "you do not appear", which overstates the exact problem this product is sold
- * to fix. Downgrade only with a measured comparison in hand, never to save
- * cents on a paid diagnostic deliverable.
- */
+// Site overrides remain supported. Settings are recorded with each observation.
 export const MODELS = {
-    openai: process.env.OPENAI_MODEL || "gpt-4.1",
-    perplexity: process.env.PERPLEXITY_MODEL || "sonar-pro",
-    anthropic: process.env.ANTHROPIC_MODEL || "claude-sonnet-4-5",
-    gemini: process.env.GEMINI_MODEL || "gemini-2.5-flash",
+    openai: process.env.OPENAI_MODEL || "gpt-6-luna",
+    perplexity: "agent",
+    anthropic: process.env.ANTHROPIC_MODEL || "claude-sonnet-5-5",
+    gemini: process.env.GEMINI_MODEL || "gemini-3.5-flash-lite",
 };
 
 /** Web-search depth for Claude. Fewer searches means less retrieval, so this
@@ -63,62 +62,63 @@ export const MODELS = {
 export const ANTHROPIC_MAX_SEARCHES = Math.max(
     1, parseInt(process.env.ANTHROPIC_MAX_SEARCHES || "4", 10) || 4);
 
-/**
- * Engines used for the FREE snapshot.
- *
- * The snapshot is narrowed by ENGINE COUNT, not by model quality: every engine
- * it does run uses the identical flagship model the paid audit uses, so a
- * snapshot's "named / not named" verdict is exactly as trustworthy as a paid
- * one — there is simply less of it. This matters because the snapshot is a
- * sales asset: a cheaper model that named fewer businesses would understate a
- * prospect's visibility and inflate the problem we are quoting to solve.
- */
 export const SNAPSHOT_ENGINES = (process.env.SNAPSHOT_ENGINES || "openai,perplexity")
   .split(",").map((x) => x.trim()).filter(Boolean);
 
 /* ------------------------------------------------------------ providers */
 
-async function openai(prompt, model = MODELS.openai) {
-    const key = process.env.OPENAI_API_KEY;
-    if (!key) return null;
-    const r = await fetch("https://api.openai.com/v1/responses", {
-          method: "POST",
-          headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
-          body: JSON.stringify({ model, input: prompt, tools: [{ type: "web_search" }], tool_choice: "auto" }),
-    });
-    const j = await r.json();
-    if (!r.ok) throw new Error(j?.error?.message || `openai ${r.status}`);
-    let text = j.output_text || "";
-    const cites = [];
-    for (const item of j.output || []) {
-          for (const c of item.content || []) {
-                  if (typeof c.text === "string" && !j.output_text) text += c.text;
-                  for (const a of c.annotations || []) if (a.url) cites.push({ url: a.url, title: a.title || "" });
-          }
-    }
-    return { platform: "ChatGPT (OpenAI API, web search)", model: j.model || model, text, citations: cites };
+export const VERSION = "discovery-2";
+export const isControl = r => r.family === "Branded control";
+const options = (family, model) => {
+  if (model !== "gpt-6-luna") return {};
+  const compare = family === "Comparative";
+  return {
+    reasoning: { effort: compare ? "medium" : "low" },
+    text: { verbosity: compare ? "medium" : "low" },
+    max_output_tokens: compare ? 2500 : 1200,
+  };
+};
+
+const contentOf = j => (j.output || []).filter(x => x.type === "message").flatMap(x => x.content || []);
+const answer = j => j.output_text || contentOf(j).filter(x => x.type === "output_text").map(x => x.text).join("\n");
+
+async function openai(prompt, family) {
+  const model = MODELS.openai;
+  const settings = { ...options(family, model), tools: [{ type: "web_search" }], tool_choice: "required" };
+  const r = await request("https://api.openai.com/v1/responses", {
+    method: "POST",
+    headers: { authorization: "Bearer " + process.env.OPENAI_API_KEY, "content-type": "application/json" },
+    body: JSON.stringify({ model, input: prompt, ...settings, include: ["web_search_call.action.sources"] }),
+  });
+  const j = await r.json();
+  const calls = (j.output || []).filter(x => x.type === "web_search_call");
+  const citations = contentOf(j).flatMap(x => x.annotations || []).filter(a => a.type === "url_citation" && a.url);
+  return { platform: "ChatGPT (OpenAI API, web search)", model: j.model || model,
+    text: answer(j), settings, citations, sources: calls.flatMap(x => x.action?.sources || []),
+    usage: j.usage, searches: calls.length, status: j.status,
+    complete: j.status === "completed" && calls.some(x => x.status === "completed") };
 }
 
-async function perplexity(prompt, model = MODELS.perplexity) {
-    const key = process.env.PERPLEXITY_API_KEY;
-    if (!key) return null;
-    const r = await fetch("https://api.perplexity.ai/chat/completions", {
-          method: "POST",
-          headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
-          body: JSON.stringify({ model, messages: [{ role: "user", content: prompt }] }),
-    });
-    const j = await r.json();
-    if (!r.ok) throw new Error(j?.error?.message || `perplexity ${r.status}`);
-    const text = j.choices?.[0]?.message?.content || "";
-    const cites = (j.citations || j.search_results || []).map((c) =>
-          typeof c === "string" ? { url: c, title: "" } : { url: c.url || "", title: c.title || "" });
-    return { platform: "Perplexity (API)", model: j.model || model, text, citations: cites };
+async function perplexity(prompt) {
+  const settings = { effort: "fast" };
+  const r = await request("https://api.perplexity.ai/v1/agent", {
+    method: "POST",
+    headers: { authorization: "Bearer " + process.env.PERPLEXITY_API_KEY, "content-type": "application/json" },
+    body: JSON.stringify({ ...settings, input: prompt }),
+  });
+  const j = await r.json();
+  const sources = (j.output || []).filter(x => x.type === "search_results").flatMap(x => x.results || []);
+  const text = answer(j);
+  const ids = new Set(Array.from(text.matchAll(/\[(?:web:)?(\d+)\]/g), m => m[1]));
+  return { platform: "Perplexity (API)", model: j.model || "agent-fast", settings,
+    text, sources, citations: sources.filter(s => ids.has(String(s.id)) && s.url),
+    status: j.status, usage: j.usage, complete: j.status === "completed" && sources.length > 0 };
 }
 
-async function anthropic(prompt, model = MODELS.anthropic) {
+async function anthropic(prompt, family, model = MODELS.anthropic) {
     const key = process.env.ANTHROPIC_API_KEY;
     if (!key) return null;
-    const r = await fetch("https://api.anthropic.com/v1/messages", {
+    const r = await request("https://api.anthropic.com/v1/messages", {
           method: "POST",
           headers: {
                   "x-api-key": key,
@@ -127,7 +127,7 @@ async function anthropic(prompt, model = MODELS.anthropic) {
           },
           body: JSON.stringify({
                   model,
-                  max_tokens: 1200,
+                  max_tokens: family === "Comparative" ? 2500 : 1200,
                   messages: [{ role: "user", content: prompt }],
                   tools: [{ type: "web_search_20250305", name: "web_search", max_uses: ANTHROPIC_MAX_SEARCHES }],
           }),
@@ -141,10 +141,13 @@ async function anthropic(prompt, model = MODELS.anthropic) {
                   text += b.text;
                   for (const c of b.citations || []) if (c.url) cites.push({ url: c.url, title: c.title || "" });
           }
-          if (b.type === "web_search_tool_result")
-                  for (const c of b.content || []) if (c.url) cites.push({ url: c.url, title: c.title || "" });
     }
-    return { platform: "Claude (Anthropic API, web search)", model: j.model || model, text, citations: cites };
+    const results = (j.content || []).filter(b => b.type === "web_search_tool_result");
+    const sources = results.flatMap(b => Array.isArray(b.content) ? b.content : []);
+    return { platform: "Claude (Anthropic API, web search)", model: j.model || model, text, citations: cites,
+      settings: { max_tokens: family === "Comparative" ? 2500 : 1200, max_uses: ANTHROPIC_MAX_SEARCHES, tool: "web_search_20250305" },
+      usage: j.usage, sources: sources.map(({url,title}) => ({url,title})), searches: results.length,
+      status: j.stop_reason, complete: j.stop_reason === "end_turn" && sources.length > 0 && results.every(b => Array.isArray(b.content)) };
 }
 
 /**
@@ -156,10 +159,10 @@ async function anthropic(prompt, model = MODELS.anthropic) {
  * everywhere it appears, because conflating the two would be the exact
  * overclaim this codebase exists to avoid.
  */
-async function gemini(prompt, model = MODELS.gemini) {
+async function gemini(prompt, family, model = MODELS.gemini) {
     const key = process.env.GEMINI_API_KEY;
     if (!key) return null;
-    const r = await fetch(
+    const r = await request(
           `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
       {
               method: "POST",
@@ -172,11 +175,14 @@ async function gemini(prompt, model = MODELS.gemini) {
     const j = await r.json();
     if (!r.ok) throw new Error(j?.error?.message || `gemini ${r.status}`);
     const cand = j.candidates?.[0];
-    const text = (cand?.content?.parts || []).map((p) => p.text || "").join("");
-    const cites = (cand?.groundingMetadata?.groundingChunks || [])
-      .map((c) => ({ url: c.web?.uri || "", title: c.web?.title || "" }))
-      .filter((c) => c.url);
-    return { platform: "Google Gemini (API, Google Search grounding)", model, text, citations: cites };
+    const text = (cand?.content?.parts || []).filter(p => !p.thought).map((p) => p.text || "").join("");
+    const meta = cand?.groundingMetadata || {};
+    const sources = (meta.groundingChunks || []).map(c => c.web || {});
+    const indices = new Set((meta.groundingSupports || []).flatMap(s => s.groundingChunkIndices || []));
+    return { platform: "Google Gemini (API, Google Search grounding)", model: j.modelVersion || model, text,
+      settings: { google_search: true }, usage: j.usageMetadata, status: cand?.finishReason,
+      searches: meta.webSearchQueries?.length, sources, citations: sources.filter((s,i) => indices.has(i) && s.uri).map(s => ({url:s.uri,title:s.title})),
+      complete: cand?.finishReason === "STOP" && !!(meta.webSearchQueries?.length || sources.length) };
 }
 
 /**
@@ -191,7 +197,7 @@ async function googleAiOverview(prompt) {
     const key = process.env.SERPAPI_KEY;
     if (!key) return null;
 
-  const s = await fetch(`https://serpapi.com/search.json?engine=google&${new URLSearchParams({
+  const s = await request(`https://serpapi.com/search.json?engine=google&${new URLSearchParams({
         q: prompt, api_key: key, hl: "en", gl: "us",
   })}`);
     const sj = await s.json();
@@ -199,11 +205,12 @@ async function googleAiOverview(prompt) {
 
   let ov = sj.ai_overview;
     if (ov?.page_token) {
-          const t = await fetch(`https://serpapi.com/search.json?engine=google_ai_overview&${new URLSearchParams({
+          const t = await request(`https://serpapi.com/search.json?engine=google_ai_overview&${new URLSearchParams({
                   page_token: ov.page_token, api_key: key,
           })}`);
           const tj = await t.json();
-          if (t.ok && tj.ai_overview) ov = tj.ai_overview;
+          if (!tj.ai_overview) throw Error("Overview detail unavailable");
+          ov = tj.ai_overview;
     }
     if (!ov) {
           // Not an error, and an important observation in its own right: Google chose
@@ -224,7 +231,7 @@ async function googleAiOverview(prompt) {
 
   const cites = (ov.references || ov.sources || []).map((rf) => ({ url: rf.link || rf.url || "", title: rf.title || "" }))
       .filter((c) => c.url);
-    return { platform: "Google AI Overviews (via SerpApi)", model: "google_ai_overview", text: flat(ov.text_blocks), citations: cites };
+    return { platform: "Google AI Overviews (via SerpApi)", model: "google_ai_overview", settings: {hl:"en",gl:"us"}, searches: sj.ai_overview?.page_token ? 2 : 1, text: flat(ov.text_blocks), citations: cites };
 }
 
 /**
@@ -241,7 +248,7 @@ async function bingCopilot(prompt) {
     const url = process.env.COPILOT_API_URL;
     const key = process.env.COPILOT_API_KEY;
     if (!url || !key) return null;
-    const r = await fetch(url, {
+    const r = await request(url, {
           method: "POST",
           headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
           body: JSON.stringify({ query: prompt, q: prompt }),
@@ -270,7 +277,7 @@ export const providers = [
   { id: "copilot", label: "Bing Copilot (third-party capture)", run: bingCopilot, env: "COPILOT_API_URL", kind: "capture" },
   ];
 
-export const configuredProviders = () => providers.filter((p) => !!process.env[p.env]);
+export const configuredProviders = () => providers.filter(p => !!process.env[p.env] && (p.id !== "copilot" || !!process.env.COPILOT_API_KEY));
 
 /**
  * The subset of engines a free snapshot runs. Same models, fewer of them.
@@ -312,16 +319,17 @@ const norm = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9 ]+/g, " ").r
 /** Legal-suffix-insensitive name matching, plus the distinctive first token. */
 export function mentions(text, name) {
     const t = norm(text);
-    const n = norm(name).replace(/\b(llc|inc|pllc|pc|pa|ltd|co|corp|the)\b/g, "").trim();
+    const n = norm(name).replace(/\b(llc|inc|pllc|pc|pa|ltd|co|corp|the)\b/g, "").replace(/\s+/g, " ").trim();
     if (!n) return false;
-    if (t.includes(n)) return true;
+    if ((" " + t + " ").includes(" " + n + " ")) return true;
     const parts = n.split(" ").filter((w) => w.length > 3);
     if (parts.length >= 2) {
           // require the two most distinctive tokens within a short window
-      const i = t.indexOf(parts[0]);
-          if (i >= 0 && t.slice(i, i + 90).includes(parts[1])) return true;
+      const padded = " " + t + " ";
+      const i = padded.indexOf(" " + parts[0] + " ");
+          if (i >= 0 && padded.slice(i, i + 90).includes(" " + parts[1] + " ")) return true;
     }
-    if (parts.length === 1 && parts[0].length > 6) return t.includes(parts[0]);
+    if (parts.length === 1 && parts[0].length > 6) return (" " + t + " ").includes(" " + parts[0] + " ");
     return false;
 }
 
@@ -339,41 +347,75 @@ export function rankNames(text, names) {
       .map((x) => x.name);
 }
 
-/** Run one prompt against one provider and return a fully-logged result row. */
-export async function runOne({ provider, prompt, business, competitors }) {
-    const started = now();
-    try {
-          const res = await provider.run(prompt.text);
-          if (!res) return null;
-          const appeared = mentions(res.text, business);
-          const compsFound = rankNames(res.text, competitors);
-          const order = rankNames(res.text, [business, ...competitors]);
-          const cited = [...new Set((res.citations || []).map((c) => {
-                  try { return new URL(c.url).host.replace(/^www\./, ""); } catch { return null; }
-          }).filter(Boolean))];
-          return {
-                  ok: true,
-                  platform: res.platform,
-                  model: res.model,
-                  family: prompt.family,
-                  scored: prompt.scored,
-                  prompt: prompt.text,
-                  ranAt: started,
-                  appeared,
-                  position: appeared ? order.indexOf(business) + 1 : null,
-                  competitorsNamed: compsFound,
-                  citedDomains: cited,
-                  citationCount: (res.citations || []).length,
-                  responseChars: res.text.length,
-                  response: res.text.slice(0, 4000),
-          };
-    } catch (e) {
-          console.error("[engines]", provider.id, e.message);
-          return {
-                  ok: false, platform: provider.label, model: "—", family: prompt.family, scored: prompt.scored,
-                  prompt: prompt.text, ranAt: started, error: e.message.slice(0, 200), appeared: null,
-          };
-    }
+// Only retry explicit throttling or temporary upstream failures, once.
+async function request(url, init = {}) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const r = await fetch(url, { ...init, signal: AbortSignal.timeout(45000) });
+    if (r.ok) return r;
+    const delay = Number(r.headers.get("retry-after") || 1);
+    if (attempt || ![429, 502, 503, 504].includes(r.status) || !(delay >= 0 && delay <= 5))
+      throw Error("Provider HTTP " + r.status);
+    await new Promise(resolve => setTimeout(resolve, Math.max(500, delay * 1000)));
+  }
+}
+
+export async function runOne({ provider, prompt, business, competitors = [] }) {
+  const start = Date.now();
+  const row = {
+    providerId: provider.id, platform: provider.label, version: VERSION,
+    family: prompt.family, prompt: prompt.text, ranAt: new Date(start).toISOString(),
+    scored: ["Category discovery", "Service-specific", "Adjacent / qualifier"].includes(prompt.family)
+      && !!prompt.scored && !mentions(prompt.text, business),
+    model: MODELS[provider.id] || provider.id, ok: false, appeared: null,
+  };
+  try {
+    const res = await provider.run(prompt.text, prompt.family);
+    if (!res) throw Error("Provider unavailable");
+    const { text, citations = [], sources = [], settings = {}, usage, searches, status } = res;
+    Object.assign(row, { model: res.model, status, usage, searches, settings, sources, citations,
+      response: text, responseChars: text.length, absent: !!res.absent });
+    if (res.absent) throw Error("No overview displayed");
+    if (!text.trim() || res.complete === false) throw Error("Incomplete or ungrounded response");
+    const appeared = mentions(text, business);
+    const order = rankNames(text, [business, ...competitors]);
+    Object.assign(row, {
+      ok: true, appeared, position: appeared ? order.indexOf(business) + 1 : null,
+      competitorsNamed: rankNames(text, competitors),
+      citedDomains: [...new Set(citations.flatMap(c => {
+        try { return [new URL(c.url).hostname.replace(/^www\./, "")]; } catch { return []; }
+      }))], citationCount: citations.length,
+    });
+  } catch (e) {
+    row.error = String(e.message).slice(0, 200);
+  }
+  row.latencyMs = Date.now() - start;
+  return row;
+}
+
+export async function runBatch(items, intake) {
+  if (items.length > 4) throw Error("Provider batch too large");
+  return Promise.all(items.map(({providerId, prompt}) => runOne({
+    provider: providers.find(p => p.id === providerId), prompt,
+    business: intake.business, competitors: intake.competitorList || [],
+  })));
+}
+
+// Require complete, balanced discovery and control samples from at least
+// two API engines. Keep missing observations visible in the evidence log.
+export function coverageIssue(rows, expected = 5, required = []) {
+  const counts = new Map();
+  for (const row of rows) {
+    if (!row.ok || row.version !== VERSION) continue;
+    if (!providers.some(p => p.id === row.providerId && p.kind === "api")) continue;
+    if (!counts.has(row.providerId)) counts.set(row.providerId, new Set());
+    const set = counts.get(row.providerId);
+    if (row.scored) set.add(row.prompt);
+    if (isControl(row)) set.add(null);
+  }
+  const complete = [...counts].filter(([,set]) => set.has(null) && set.size === expected + 1).map(([id]) => id);
+  if (complete.length < 2 || required.some(id => !complete.includes(id)))
+    return "Delivery held for incomplete coverage. Complete engines: " + (complete.join(", ") || "none");
+  return null;
 }
 
 /**
@@ -385,8 +427,8 @@ export async function runOne({ provider, prompt, business, competitors }) {
 export function scopeDisclosure(usedProviders = []) {
     const kinds = new Set(usedProviders.map((p) => p.kind).filter(Boolean));
     const cov = coverage();
-    const live = cov.filter((c) => c.live);
-    const off = cov.filter((c) => !c.live);
+    const live = cov.filter(c => usedProviders.some(p => c.match.test(p.label)));
+    const off = cov.filter(c => !live.includes(c));
     const body = [];
 
   body.push(`Queried in this cycle: **${live.length ? live.map((c) => c.name).join(", ") : "none — see the limitations in §20"}**.` +
@@ -401,7 +443,8 @@ export function scopeDisclosure(usedProviders = []) {
   if (kinds.has("capture"))
         body.push("**Bing Copilot** has no public API — Microsoft publishes none, and Azure's Bing-grounding tool deliberately withholds its output from developers. These results come from third-party capture, which is a weaker form of evidence than the rest of this report, and should be weighted accordingly.");
 
-  body.push("Every run below is logged with its exact prompt text, timestamp, model version, full response and the sources cited — including the runs where the business was absent, and the runs that failed outright. Nothing was re-run to get a better answer, and no prompt was added or dropped once results were seen.");
+  body.push("Every attempt records the exact prompt and timestamp. Completed answers include the reported model or preset, response and available citations — including the runs where the business was absent, and the runs that failed outright. Temporary provider failures can be retried once, and no prompt was added or dropped once results were seen.");
+    body.push("Method discovery-2. Only standard unbranded discovery questions count toward share. Direct comparisons, custom questions, missing overviews and failed responses are excluded.");
     body.push("The full methodology, including what a single automated cycle cannot do, is published openly at answerfoundry.ai/ai-disclaimer/#methodology — not buried in a report you have already paid for.");
 
   return { title: "Scope disclosure — read before interpreting any result", body };
