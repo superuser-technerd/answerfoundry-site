@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>What is MCP, and does my business need an MCP server? | AnswerFoundry</title>
+<meta name="description" content="MCP is an open standard that lets AI assistants connect to outside tools and data. Most local businesses don&#x27;t need their own MCP server yet. Here is why.">
+<meta property="og:title" content="What is MCP, and does my business need an MCP server?">
+<meta property="og:description" content="MCP lets AI assistants connect to outside tools and data. Here is what it does, what it doesn&#x27;t do, and who actually needs a server.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://answerfoundry.ai/blog/what-is-mcp-and-does-my-business-need-an-mcp-server.html">
+<meta property="og:image" content="https://answerfoundry.ai/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="What is MCP, and does my business need an MCP server?">
+<meta name="twitter:description" content="MCP lets AI assistants connect to outside tools and data. Here is what it does, what it doesn&#x27;t do, and who actually needs a server.">
+<meta name="twitter:image" content="https://answerfoundry.ai/og-image.png">
+<link rel="canonical" href="https://answerfoundry.ai/blog/what-is-mcp-and-does-my-business-need-an-mcp-server.html">
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "What is MCP, and does my business need an MCP server?",
+  "description": "MCP is an open standard that lets AI assistants connect to outside tools and data. Most local businesses don't need their own MCP server yet. Here is why.",
+  "datePublished": "2026-12-26",
+  "dateModified": "2026-12-26",
+  "image": "https://answerfoundry.ai/blog/images/what-is-mcp-and-does-my-business-need-an-mcp-server.jpg",
+  "author": {
+    "@type": "Person",
+    "name": "Kenny Chantasi",
+    "jobTitle": "DO"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "AnswerFoundry LLC",
+    "url": "https://answerfoundry.ai/"
+  },
+  "mainEntityOfPage": "https://answerfoundry.ai/blog/what-is-mcp-and-does-my-business-need-an-mcp-server.html"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://answerfoundry.ai/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Blog",
+      "item": "https://answerfoundry.ai/blog/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "What is MCP?",
+      "item": "https://answerfoundry.ai/blog/what-is-mcp-and-does-my-business-need-an-mcp-server.html"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Is an MCP server the same thing as a website?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. A website is built for people and for crawlers that read pages. An MCP server is a separate piece of software that offers an AI application a defined list of tools and data it can use, such as checking availability or looking up an order. A business can have a good website and no MCP server, and for most local businesses that is the normal state today."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Will an MCP server make ChatGPT recommend my business?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "We have not found evidence that it does, and nobody can guarantee a recommendation from a system they don't control. MCP connects an AI application to tools and data. It is not a ranking signal that any AI company has documented. Whether an assistant names your business in an ordinary answer still depends on what it can find and verify about you on the open web."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How is MCP different from NLWeb or WebMCP?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "MCP is the underlying standard for connecting AI applications to tools and data. NLWeb is a Microsoft-led open project that puts a conversational interface on a website and also acts as an MCP server. WebMCP is a proposed web standard, in a Chrome origin trial as of late 2026, that lets a web page declare tools to an AI agent running in the browser. The three are related, but they are separate projects."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What should a small business do about MCP right now?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Ask the software vendors you already pay, such as your booking, scheduling, or e-commerce platform, whether they offer an MCP server or an AI app connection, and what customer data it would expose. Keep your website's forms simple and clearly labeled. Then put the rest of your effort into the basics that decide whether AI assistants can describe your business accurately."
+      }
+    }
+  ]
+}
+</script>
+<style>
+:root{
+  --ink:#101828;--slate:#475467;--mist:#98a2b3;--line:#e6e9f0;
+  --paper:#ffffff;--fog:#f7f8fb;--forge:#e8590c;--forge-dk:#c2410c;
+  --ember:#fff3ec;--navy:#0b1b34;--navy2:#12294d;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,sans-serif;color:var(--ink);background:var(--paper);line-height:1.6}
+.wrap{max-width:760px;margin:0 auto;padding:0 24px}
+nav{position:sticky;top:0;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);z-index:50}
+.nav-in{max-width:1080px;margin:0 auto;padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{font-size:1.25rem;font-weight:800;letter-spacing:-.02em;color:var(--ink);text-decoration:none}
+.logo span{color:var(--forge)}
+.nav-links{display:flex;gap:22px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.nav-links a{color:var(--slate);text-decoration:none;font-size:.92rem;font-weight:500}
+.nav-links a:hover{color:var(--ink)}
+.btn{display:inline-block;background:var(--forge);color:#fff;padding:12px 22px;border-radius:8px;font-weight:700;text-decoration:none;font-size:.95rem;transition:background .15s}
+.btn:hover{background:var(--forge-dk)}
+@media(max-width:720px){.nav-links a:not(.btn){display:none}}
+.breadcrumb{font-size:.85rem;color:var(--mist);margin:32px 0 18px}
+.breadcrumb a{color:var(--slate);text-decoration:none}
+.breadcrumb a:hover{color:var(--ink)}
+.post-date{color:var(--mist);font-size:.85rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin-bottom:10px}
+h1{font-size:clamp(1.8rem,4.2vw,2.5rem);letter-spacing:-.02em;font-weight:800;line-height:1.18;margin-bottom:28px}
+.lede{font-size:1.12rem;color:var(--ink);font-weight:500;line-height:1.65;padding:20px 24px;background:var(--ember);border-left:3px solid var(--forge);border-radius:8px;margin-bottom:36px}
+.prose h2{font-size:1.35rem;margin:44px 0 14px;font-weight:800;letter-spacing:-.01em;color:var(--ink)}
+.prose p{color:var(--slate);margin-bottom:16px;font-size:1.02rem;line-height:1.72}
+.prose ul,.prose ol{color:var(--slate);margin:0 0 16px 22px;line-height:1.72}
+.prose li{margin-bottom:8px}
+.prose strong{color:var(--ink)}
+details{border-bottom:1px solid var(--line);padding:18px 0}
+summary{font-weight:700;cursor:pointer;font-size:1rem;list-style:none;display:flex;justify-content:space-between;align-items:center;color:var(--ink)}
+summary::after{content:"+";font-size:1.4rem;color:var(--forge);font-weight:400}
+details[open] summary::after{content:"–"}
+details p{margin-top:12px;color:var(--slate);font-size:.95rem}
+.disclaimer{background:var(--fog);border:1px solid var(--line);border-radius:10px;padding:18px 22px;font-size:.88rem;color:var(--slate);margin:40px 0}
+.byline{font-weight:700;color:var(--ink);margin-top:8px}
+.reviewed{color:var(--mist);font-size:.85rem;margin-top:4px}
+.final{background:var(--navy);text-align:center;color:#fff;padding:64px 0;margin-top:56px}
+.final .wrap{max-width:1080px}
+.final h2{color:#fff;font-size:clamp(1.5rem,3.4vw,2.1rem);letter-spacing:-.02em;font-weight:800;margin-bottom:14px}
+.final p{color:#b9c4d8;max-width:560px;margin:0 auto 30px}
+footer{background:#0a1526;color:#8fa0ba;padding:44px 0;font-size:.85rem}
+.foot{max-width:1080px;margin:0 auto;padding:0 24px;display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
+footer a{color:#c4cfe0;text-decoration:none}
+footer a:hover{color:#fff}
+.foot-legal{display:inline-block;margin-top:8px;color:#6d7f99}
+
+/* --- added 2026-08-08: accessibility + legal page furniture --- */
+.skip{position:absolute;left:-9999px;top:0;background:var(--ink);color:#fff;padding:12px 18px;z-index:100;text-decoration:none;border-radius:0 0 8px 0;font-weight:700}
+.skip:focus{left:0}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #0b57d0;outline-offset:2px;border-radius:3px}
+.legal .meta{background:var(--fog);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:0 0 28px}
+.legal .meta p{margin:0 0 6px;font-size:.92rem}
+.legal .meta p:last-child{margin-bottom:0}
+.legal .callout{border-left:4px solid var(--forge);background:var(--ember);padding:14px 18px;border-radius:0 10px 10px 0;margin:22px 0}
+.legal .callout p{margin-bottom:10px}
+.legal .callout p:last-child{margin-bottom:0}
+.legal .toc{background:var(--fog);border:1px solid var(--line);border-radius:12px;padding:18px 22px;margin:0 0 32px}
+.legal .toc h2{border:0;margin:0 0 8px;padding:0;font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--slate)}
+.legal .toc ol{margin:0 0 0 20px}
+.legal .toc li{margin-bottom:4px}
+.legal .table-wrap{overflow-x:auto;margin:18px 0}
+.legal caption{text-align:left;font-weight:700;color:var(--ink);padding-bottom:8px;font-size:.95rem}
+.legal code{background:var(--fog);padding:2px 6px;border-radius:4px;font-size:.9em}
+.legal h2{scroll-margin-top:80px}
+.hero .emblem{display:block;margin:0 auto 20px}
+.lcards{list-style:none;margin:0 0 34px;padding:0}
+.lcards li{display:flex;gap:16px;align-items:flex-start;border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-bottom:14px;background:#fff;transition:box-shadow .15s,transform .15s}
+.lcards li:hover{box-shadow:0 12px 32px rgba(16,24,40,.08);transform:translateY(-2px)}
+.lcards h2{margin:0 0 4px!important;font-size:1.08rem}
+.lcards p{margin:0;font-size:.95rem}
+.card-ico{width:28px;height:28px;flex:0 0 auto;margin-top:3px;color:var(--forge)}
+.consent-box{display:none;border:1px solid var(--line);background:var(--fog);border-radius:10px;padding:14px 16px;margin:0 0 18px}
+.consent-box.is-visible{display:block}
+.form-err{color:#b42318;font-weight:600;font-size:.88rem;margin:8px 0 0}
+.agree-line{font-size:.88rem;color:var(--slate);margin:14px 0 0}
+.agree-line a{color:var(--forge-dk);font-weight:600}
+.optional-tag{font-weight:400;color:var(--mist);font-size:.85em}
+@media (forced-colors:active){.card-ico{color:CanvasText}}
+</style>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-18379130059"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'AW-18379130059');
+</script></head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+
+
+<nav>
+  <div class="nav-in">
+    <a class="logo" href="/">Answer<span>Foundry</span></a>
+    <div class="nav-links">
+      <a href="/#why">Why AI visibility</a>
+      <a href="/#services">Services</a>
+      <a href="/pricing/">Pricing</a>
+      <a href="/blog/">Blog</a>
+      <a href="/faq/">FAQ</a>
+      <a href="/sample-audit/">Sample Audit</a>
+      <a class="btn" href="/answer-snapshot/">Get Your Free Snapshot</a>
+    </div>
+  </div>
+</nav>
+
+<article class="wrap">
+  <p class="breadcrumb"><a href="/">Home</a> / <a href="/blog/">Blog</a> / What is MCP?</p>
+  <p class="post-date">Published December 26, 2026</p>
+  <h1>What is MCP, and does my business need an MCP server?</h1>
+
+  <p class="lede">MCP, the Model Context Protocol, is an open standard that lets AI applications such as ChatGPT and Claude connect to outside tools and data. Most local and professional-service businesses do not need their own MCP server today. It matters first for businesses whose customers book, order, or check an account online, and it does not, by itself, make an AI assistant recommend you.</p>
+
+  <div class="prose">
+    <h2>What this means</h2>
+    <p>It's easy to hear "AI standard" and assume it is one more thing to add to a website so AI will notice it. MCP is not that. A website gives an AI system something to <em>read</em>. MCP gives it something to <em>do</em>.</p>
+    <p>Anthropic released MCP as open source on November 25, 2024, describing it as "a new standard for connecting AI assistants to the systems where data lives" (Anthropic, 2024). The project's own documentation compares it to "a USB-C port for AI applications": one standard plug in place of a custom connector for every pairing (Model Context Protocol, n.d.).</p>
+    <p>There are two sides. An <strong>MCP server</strong> is software a business or developer runs that offers a defined list of tools and data, such as "check appointment availability" or "look up an order." An <strong>MCP client</strong> is the AI application that connects to it. A connection has to be set up before anything happens, which is the detail most of the hype skips.</p>
+
+    <img src="/blog/images/what-is-mcp-and-does-my-business-need-an-mcp-server.jpg" alt="A coiled white USB cable on a wooden desk with a USB-A plug on the left end and a USB-C plug on the right end, the connector the Model Context Protocol documentation uses as its analogy for a standard way to plug AI applications into outside tools" style="width:100%;border-radius:10px;margin:24px 0" loading="lazy">
+    <p style="font-size:.78rem;color:var(--mist);margin-top:-16px;margin-bottom:24px">Photo: <a href="https://commons.wikimedia.org/w/index.php?curid=64025084">"USB-C cable 2017 A" by Fructibus</a>, CC0 1.0 public domain dedication (resized)</p>
+
+    <h2>Who this applies to</h2>
+    <p>It applies most to businesses with something an AI assistant could act on: live inventory, bookings, reservations, quotes, order status, or a customer account. Software companies, e-commerce stores, travel and hospitality businesses, and multi-location brands with their own developers are the realistic early group.</p>
+    <p>It applies least to a business whose website is mainly informational. A law firm, an accounting practice, a contractor, or a healthcare or aesthetics practice usually has its booking and payments inside a vendor's software. For those businesses the question is rarely "should we build an MCP server?" It is "does the software we already pay for offer one?"</p>
+
+    <h2>How we'd evaluate it</h2>
+    <ol>
+      <li><strong>List what a customer does on your site, not what they read.</strong> Booking, ordering, requesting a quote, checking a status.</li>
+      <li><strong>Find where each action actually lives.</strong> Usually it is a third-party platform, not your own code.</li>
+      <li><strong>Ask that vendor.</strong> Do they offer an MCP server or an app inside an AI assistant, and what customer data would it expose?</li>
+      <li><strong>Check demand before building.</strong> If your analytics show almost no visits from AI assistants, a custom server is an answer to a question your customers aren't asking yet.</li>
+    </ol>
+
+    <h2>Available options</h2>
+    <ul>
+      <li><strong>Do nothing yet.</strong> For most local businesses this is a sound choice, as long as the basics are in order.</li>
+      <li><strong>Use a vendor's connection.</strong> If your booking or commerce platform offers one, you get the capability without maintaining it.</li>
+      <li><strong>Build an app for an AI assistant.</strong> OpenAI's Apps SDK for ChatGPT is built on MCP (OpenAI, 2025). This is a software project with a review process, not a setting.</li>
+      <li><strong>Make your existing forms agent-friendly.</strong> WebMCP is a proposed web standard that lets a page declare tools, such as a booking form, to an AI agent in the browser. It was in a Chrome origin trial when we checked on December 26, 2026 (Klepper et al., 2026).</li>
+      <li><strong>Look at NLWeb.</strong> We covered that project separately in <a href="/blog/what-is-nlweb-and-does-my-business-need-it">What is NLWeb, and does my business need it?</a></li>
+    </ul>
+
+    <h2>Benefits, limitations, and tradeoffs</h2>
+    <p>The benefit is real for the right business: an AI assistant can complete a task with you instead of only describing you. The limitations are just as real. A server is software that has to be secured, updated, and monitored, and it hands a third-party AI system a doorway into your data. An unconnected server does nothing, so someone still has to choose to use it. And MCP is not a documented ranking factor. We have not found a study showing that running an MCP server changes whether an AI assistant names a business in an ordinary answer, and we would treat any claim that it does with skepticism.</p>
+
+    <h2>What we know</h2>
+    <p>Adoption among AI companies is well documented. In December 2025, Anthropic donated MCP to the Agentic AI Foundation, a fund under the Linux Foundation that it co-founded with Block and OpenAI, with support from Google, Microsoft, Amazon Web Services, Cloudflare, and Bloomberg (Anthropic, 2025). In the same announcement Anthropic reported:</p>
+    <ul>
+      <li><strong>More than 10,000</strong> active public MCP servers</li>
+      <li><strong>97 million+</strong> monthly downloads of its Python and TypeScript developer kits</li>
+      <li>Adoption by ChatGPT, Cursor, Gemini, Microsoft Copilot, and Visual Studio Code</li>
+    </ul>
+    <p>Those figures come from the company that created the protocol and are one year old. We have not seen them independently audited, so read them as a sign of direction, not a precise count.</p>
+    <p>On the consumer side, OpenAI launched apps inside ChatGPT on October 6, 2025, with pilot partners Booking.com, Canva, Coursera, Figma, Expedia, Spotify, and Zillow. OpenAI says people find an app when ChatGPT suggests one or when they call it by name, and that the first use prompts the person to connect so they know what data may be shared (OpenAI, 2025). Every name on that pilot list is a large platform. None is a local service business.</p>
+    <p>Google's Chrome team describes WebMCP as a "proposed web standard" that can be added as a "progressive enhancement," with examples such as helping an agent fill in a support form or book a multi-city trip (Klepper et al., 2026). Proposed means it can still change.</p>
+    <p>What we don't know: how often ordinary customers use these connections to hire a local business. We have not found public data on that, and we won't guess.</p>
+
+    <h2>Next steps</h2>
+    <p>Write down the two or three actions that matter most on your site. Email the vendor behind each one and ask about MCP or AI app support, and what data it exposes. Put a reminder on the calendar to ask again in six months, because this area moves quickly. Then spend the effort you saved on the things AI assistants read today: accurate business details, clear service pages, and consistent listings.</p>
+
+    <h2>Orlando considerations</h2>
+    <p>Central Florida's economy leans on bookable things: hotel rooms, vacation rentals, restaurant tables, tours, and tickets. Those categories match the travel partners in OpenAI's first group of ChatGPT apps, and most independent Orlando operators already sell through large booking platforms. For them, the practical move is keeping listings on those platforms complete and current, not building anything new. For the law firms, contractors, and practices that serve residents, MCP is something to watch through your software vendors, and not a line item for this year's budget.</p>
+
+    <h2>Frequently asked questions</h2>
+
+    <details>
+      <summary>Is an MCP server the same thing as a website?</summary>
+      <p>No. A website is built for people and for crawlers that read pages. An MCP server is a separate piece of software that offers an AI application a defined list of tools and data it can use, such as checking availability or looking up an order. A business can have a good website and no MCP server, and for most local businesses that is the normal state today.</p>
+    </details>
+    <details>
+      <summary>Will an MCP server make ChatGPT recommend my business?</summary>
+      <p>We have not found evidence that it does, and nobody can guarantee a recommendation from a system they don't control. MCP connects an AI application to tools and data. It is not a ranking signal that any AI company has documented. Whether an assistant names your business in an ordinary answer still depends on what it can find and verify about you on the open web.</p>
+    </details>
+    <details>
+      <summary>How is MCP different from NLWeb or WebMCP?</summary>
+      <p>MCP is the underlying standard for connecting AI applications to tools and data. NLWeb is a Microsoft-led open project that puts a conversational interface on a website and also acts as an MCP server. WebMCP is a proposed web standard, in a Chrome origin trial as of late 2026, that lets a web page declare tools to an AI agent running in the browser. The three are related, but they are separate projects.</p>
+    </details>
+    <details>
+      <summary>What should a small business do about MCP right now?</summary>
+      <p>Ask the software vendors you already pay, such as your booking, scheduling, or e-commerce platform, whether they offer an MCP server or an AI app connection, and what customer data it would expose. Keep your website's forms simple and clearly labeled. Then put the rest of your effort into the basics that decide whether AI assistants can describe your business accurately.</p>
+    </details>
+
+    <h2>References</h2>
+    <p>Anthropic. (2024, November 25). <em>Introducing the Model Context Protocol</em>. Anthropic. <a href="https://www.anthropic.com/news/model-context-protocol">https://www.anthropic.com/news/model-context-protocol</a></p>
+    <p>Anthropic. (2025, December 9). <em>Donating the Model Context Protocol and establishing the Agentic AI Foundation</em>. Anthropic. <a href="https://www.anthropic.com/news/donating-the-model-context-protocol-and-establishing-of-the-agentic-ai-foundation">https://www.anthropic.com/news/donating-the-model-context-protocol-and-establishing-of-the-agentic-ai-foundation</a></p>
+    <p>Klepper, A., Beaufort, F., &amp; Kulikowski, K. (2026, May 18). <em>WebMCP</em>. Chrome for Developers. <a href="https://developer.chrome.com/docs/ai/webmcp">https://developer.chrome.com/docs/ai/webmcp</a></p>
+    <p>Model Context Protocol. (n.d.). <em>What is the Model Context Protocol (MCP)?</em> Retrieved December 26, 2026, from <a href="https://modelcontextprotocol.io/docs/getting-started/intro">https://modelcontextprotocol.io/docs/getting-started/intro</a></p>
+    <p>OpenAI. (2025, October 6). <em>Introducing apps in ChatGPT and the new Apps SDK</em>. OpenAI. <a href="https://openai.com/index/introducing-apps-in-chatgpt/">https://openai.com/index/introducing-apps-in-chatgpt/</a></p>
+
+    <div class="disclaimer">
+      This article is for general informational purposes and isn't a guarantee of placement or performance in any AI system. ChatGPT, Perplexity, Google AI, and similar tools are operated by third parties outside AnswerFoundry's control, and their behavior changes without notice. Results vary by business, market, and competition.
+    </div>
+
+    <p class="byline">Written by Kenny Chantasi, DO, founder of AnswerFoundry.</p>
+    <p class="reviewed">Last updated: December 26, 2026</p>
+
+    <p style="margin-top:28px;color:var(--slate)">If you aren't sure what AI assistants say about your business today, before any new connection is involved, that's the gap an AI visibility audit is built to map, with a prioritized list of what to fix first.</p>
+  </div>
+</article>
+
+<section id="main" class="final">
+  <div class="wrap">
+    <h2>Find out what AI says about your business.</h2>
+    <p>The audit takes two weeks. The blind spot lasts as long as you let it.</p>
+    <a class="btn" href="/answer-snapshot/">Get Your Free Answer Snapshot</a>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot">
+    <div>
+      <strong style="color:#fff">AnswerFoundry LLC</strong><br>
+      2445 S Hiawassee Rd, PMB 1021<br>
+      Orlando, FL 32835<br>
+      <a href="mailto:hello@answerfoundry.ai">hello@answerfoundry.ai</a>
+    </div>
+    <div style="text-align:right">
+      &copy; 2026 AnswerFoundry LLC. All rights reserved.<br>
+      Serving Orlando &amp; Central Florida &middot; Remote across Florida<br>
+      <a href="/about/">About</a> &middot; <a href="/faq/">FAQ</a> &middot; <a href="/pricing/">Pricing</a> &middot; <a href="/sample-audit/">Sample Audit</a> &middot; <a href="/blog/">Blog</a> &middot; <a href="/contact/">Contact</a><br>
+      <span class="foot-legal"><a href="/terms/">Terms</a> &middot; <a href="/privacy/">Privacy</a> &middot; <a href="/cookie-policy/">Cookies</a> &middot; <a href="/ai-disclaimer/">AI Visibility Disclaimer</a> &middot; <a href="/accessibility/">Accessibility</a> &middot; <a href="/sms-terms/">SMS Terms</a> &middot; <a href="/legal/">All policies</a></span>
+    </div>
+  </div>
+</footer>
+
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://answerfoundry.ai/#website","url":"https://answerfoundry.ai/","name":"AnswerFoundry","publisher":{"@id":"https://answerfoundry.ai/#org"}},{"@type":"ProfessionalService","@id":"https://answerfoundry.ai/#org","name":"AnswerFoundry LLC","url":"https://answerfoundry.ai/","telephone":"+1-321-321-9420","email":"hello@answerfoundry.ai","address":{"@type":"PostalAddress","streetAddress":"2445 S Hiawassee Rd PMB 1021","addressLocality":"Orlando","addressRegion":"FL","postalCode":"32835-6347","addressCountry":"US"},"areaServed":[{"@type":"City","name":"Orlando"},{"@type":"State","name":"Florida"}],"hasOfferCatalog":{"@type":"OfferCatalog","name":"AI Visibility Services","itemListElement":[{"@type":"Offer","itemOffered":{"@type":"Service","name":"AI Visibility Score","description":"A measured audit of how ChatGPT, Gemini, Perplexity, and Google AI Overviews describe and recommend your business versus competitors.","serviceType":"AI visibility audit"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Schema & Structure Repair","description":"Structured data (JSON-LD), entity consistency, and technical fixes so AI engines can parse, verify, and cite your business.","serviceType":"Structured data optimization"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Answer-Ready Content","description":"Content engineered to be quoted by answer engines: direct answers, FAQs, and citation-worthy pages.","serviceType":"Answer engine optimization content"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Local Signal Alignment","description":"Google Business Profile, reviews, and local directory alignment so AI assistants trust your local presence in Orlando and Central Florida.","serviceType":"Local SEO"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Monthly AI Monitoring","description":"Ongoing tracking of how AI engines describe, rank, and recommend your business, with plain-English monthly reports.","serviceType":"AI visibility monitoring"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Owner's Roadmap","description":"A prioritized 90-day action plan translating audit findings into fixes ordered by impact.","serviceType":"Marketing strategy consulting"}}]}}]}</script><script src="https://widgets.leadconnectorhq.com/loader.js" data-resources-url="https://widgets.leadconnectorhq.com/chat-widget/loader.js" data-widget-id="6a75158f378a8b468f4fa163" data-source="WEB_USER"></script></body>
+</html>
